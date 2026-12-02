@@ -1291,8 +1291,8 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 
 **修复口径（供 worker3）**：法定退休年月统一走 `Schedule.statutoryRetireYM(keyOf(...),birthYM)`，禁止调用方另写 63/58/55 常数；「上限」若指可选最晚月=stat+36（弹性延迟、协商一致），不得称法定年龄或把 63 套给过渡期 cohort；下限=原法定年龄、warning 不阻断；逐卡独立取性别/身份/退休年月、界面值唯一权威（REQ-02-IN-007）；回归 UT-1037/round1/UT-1042/MT-9005。
 ### bug status
-**bug status**: fixed（developer worker3 2026-12-02 task-110 完成根因定位+修复+UT/全量 node 回归；非终态，待 tester worker4 独立 GUI 验收与项目主 MT-9005 手测 PASS 后方可 closed；commit fee5d0b，dev box 本地未 push）
+**bug status**: fixed（developer worker3 2026-12-02 task-110 完成根因定位+修复+UT/全量 node 回归；非终态，待 tester worker4 独立 GUI 验收与项目主 MT-9005 手测 PASS 后方可 closed；commit b064bc3，dev box 本地未 push）
 
 ### bug status-history
 - open（项目主 2026-12-02 13:45 发现并登记，矩阵 MT-9005 置 FAIL；Manager 完成登记派 developer worker3）
-- fixed（developer worker3 2026-12-02 task-110，基线 ab5d631；事件链路 + warning 分级 + 导入重置三修，TST-02-UT-1048 pass=52，developer_test 全量 51 文件 fail=0，commit fee5d0b 本地未 push）
+- fixed（developer worker3 2026-12-02 task-110，基线 ab5d631；事件链路 + warning 分级 + 导入重置三修，TST-02-UT-1048 pass=52，developer_test 全量 51 文件 fail=0，commit b064bc3 本地未 push）
