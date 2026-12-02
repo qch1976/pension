@@ -1,0 +1,433 @@
+{
+  "at": "2026-12-02T17:20:43.120Z",
+  "testcase": "TST-02-MT-9005",
+  "bug": "BUG-02-0024",
+  "script": "B-my1-male-drift",
+  "port": 40215,
+  "baseline": "1a104b9",
+  "landed": "pages/entry/entry",
+  "b1MaleImport": {
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "male",
+      "femaleType": "worker",
+      "birthYM": "1973-07",
+      "historyEndYM": "2026-08"
+    },
+    "fileName": "e7-my1.txt",
+    "plans": [
+      {
+        "retireYM": "2035-09",
+        "z": "",
+        "segType": "",
+        "windowStartYM": "",
+        "retireTouched": false
+      },
+      {
+        "retireYM": "2035-09",
+        "z": "",
+        "segType": "",
+        "windowStartYM": "",
+        "retireTouched": false
+      }
+    ]
+  },
+  "b1Edges": {
+    "plans": [
+      {
+        "retireYM": "2033-07",
+        "z": "0.6",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2038-09",
+        "z": "1.3",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "issuesAt2033_07": {
+      "warnings": [],
+      "errors": []
+    },
+    "issuesAt2038_09": {
+      "warnings": [],
+      "errors": []
+    }
+  },
+  "b1Start": {
+    "landed": true,
+    "columns": [
+      {
+        "P": 13290.69,
+        "R": 119228,
+        "JA": 5724.41,
+        "eligible": true
+      },
+      {
+        "P": 18504.27,
+        "R": 181449.22,
+        "JA": 9942.68,
+        "eligible": true
+      }
+    ]
+  },
+  "b2Cycles": [
+    {
+      "round": 0,
+      "wife": {
+        "ctx": {
+          "gender": "female",
+          "femaleType": "cadre",
+          "birthYM": "1981-07"
+        },
+        "plans": [
+          {
+            "retireYM": "2031-07",
+            "z": "3.0",
+            "segType": "flexible",
+            "windowStartYM": "",
+            "retireTouched": true
+          },
+          {
+            "retireYM": "2036-07",
+            "z": "0.6",
+            "segType": "enterprise",
+            "windowStartYM": "",
+            "retireTouched": true
+          }
+        ],
+        "issues": [
+          {
+            "warnings": [
+              "退休年月 2031-07 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+            ],
+            "errors": []
+          },
+          {
+            "warnings": [],
+            "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "round": 0,
+      "male": {
+        "ctx": {
+          "gender": "male",
+          "femaleType": "worker",
+          "birthYM": "1973-07"
+        },
+        "defaults": [
+          "2035-09",
+          "2035-09"
+        ],
+        "plans": [
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          },
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "wife": {
+        "ctx": {
+          "gender": "female",
+          "femaleType": "cadre",
+          "birthYM": "1981-07"
+        },
+        "plans": [
+          {
+            "retireYM": "2031-07",
+            "z": "3.0",
+            "segType": "flexible",
+            "windowStartYM": "",
+            "retireTouched": true
+          },
+          {
+            "retireYM": "2036-07",
+            "z": "0.6",
+            "segType": "enterprise",
+            "windowStartYM": "",
+            "retireTouched": true
+          }
+        ],
+        "issues": [
+          {
+            "warnings": [
+              "退休年月 2031-07 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+            ],
+            "errors": []
+          },
+          {
+            "warnings": [],
+            "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "round": 1,
+      "male": {
+        "ctx": {
+          "gender": "male",
+          "femaleType": "worker",
+          "birthYM": "1973-07"
+        },
+        "defaults": [
+          "2035-09",
+          "2035-09"
+        ],
+        "plans": [
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          },
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "wife": {
+        "ctx": {
+          "gender": "female",
+          "femaleType": "cadre",
+          "birthYM": "1981-07"
+        },
+        "plans": [
+          {
+            "retireYM": "2031-07",
+            "z": "3.0",
+            "segType": "flexible",
+            "windowStartYM": "",
+            "retireTouched": true
+          },
+          {
+            "retireYM": "2036-07",
+            "z": "0.6",
+            "segType": "enterprise",
+            "windowStartYM": "",
+            "retireTouched": true
+          }
+        ],
+        "issues": [
+          {
+            "warnings": [
+              "退休年月 2031-07 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+            ],
+            "errors": []
+          },
+          {
+            "warnings": [],
+            "errors": []
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "male": {
+        "ctx": {
+          "gender": "male",
+          "femaleType": "worker",
+          "birthYM": "1973-07"
+        },
+        "defaults": [
+          "2035-09",
+          "2035-09"
+        ],
+        "plans": [
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          },
+          {
+            "retireYM": "2035-09",
+            "z": "",
+            "segType": "",
+            "windowStartYM": "",
+            "retireTouched": false
+          }
+        ]
+      }
+    }
+  ],
+  "b3OverMax": {
+    "plan": {
+      "retireYM": "2038-10",
+      "z": "0.6",
+      "segType": "flexible",
+      "windowStartYM": "",
+      "retireTouched": true
+    },
+    "issues": {
+      "warnings": [],
+      "errors": [
+        "退休年月 2038-10 晚于合法上限 2038-09（弹性延迟最多 3 年），不能比较"
+      ]
+    }
+  },
+  "b4Independence": {
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "male",
+      "femaleType": "worker",
+      "birthYM": "1973-07",
+      "historyEndYM": "2026-08"
+    },
+    "fileName": "e7-my1.txt",
+    "plans": [
+      {
+        "retireYM": "2033-07",
+        "z": "0.6",
+        "segType": "flexible",
+        "windowStartYM": "2026-09",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2038-09",
+        "z": "3.0",
+        "segType": "enterprise",
+        "windowStartYM": "2030-01",
+        "retireTouched": true
+      }
+    ]
+  },
+  "finishedAt": "2026-12-02T17:23:44.230Z",
+  "checks": [
+    {
+      "id": "M9005-B1a",
+      "title": "my1 导入后 ctx=男 1973-07",
+      "pass": true,
+      "actual": "{\"gender\":\"male\",\"femaleType\":\"worker\",\"birthYM\":\"1973-07\",\"historyEndYM\":\"2026-08\"}",
+      "expected": "male/1973-07"
+    },
+    {
+      "id": "M9005-B1b",
+      "title": "两卡默认退休年月=法定 2035-09（非2036-07/63岁档）",
+      "pass": true,
+      "actual": "2035-09,2035-09",
+      "expected": "2035-09,2035-09"
+    },
+    {
+      "id": "M9005-B1c",
+      "title": "默认态男性口径生效（无女性卡迹象：默认2035-09）",
+      "pass": true,
+      "actual": "default=2035-09",
+      "expected": "2035-09"
+    },
+    {
+      "id": "M9005-B1d",
+      "title": "男 2033-07（原法定下限）无 warning 无 error 且文案无2041-07",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[], 无2041-07"
+    },
+    {
+      "id": "M9005-B1e",
+      "title": "男 2038-09（弹性上限）无 error 放行",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[] / []"
+    },
+    {
+      "id": "M9005-B1f",
+      "title": "男边界组合真跳结果页、2 方案",
+      "pass": true,
+      "actual": "landed=true cols=2",
+      "expected": "true/2"
+    },
+    {
+      "id": "M9005-B2-r0",
+      "title": "第1轮 wife→my1 后：男1973-07、默认2035-09、无女性退休口径残留",
+      "pass": true,
+      "actual": "{\"gender\":\"male\",\"birth\":\"1973-07\",\"retire\":[\"2035-09\",\"2035-09\"]}",
+      "expected": "male/1973-07, 2035-09 x2"
+    },
+    {
+      "id": "M9005-B2g-r0",
+      "title": "第1轮男性态无 2041-07 串档",
+      "pass": true,
+      "actual": "无2041-07",
+      "expected": "无 2041-07"
+    },
+    {
+      "id": "M9005-B2-r1",
+      "title": "第2轮 wife→my1 后：男1973-07、默认2035-09、无女性退休口径残留",
+      "pass": true,
+      "actual": "{\"gender\":\"male\",\"birth\":\"1973-07\",\"retire\":[\"2035-09\",\"2035-09\"]}",
+      "expected": "male/1973-07, 2035-09 x2"
+    },
+    {
+      "id": "M9005-B2g-r1",
+      "title": "第2轮男性态无 2041-07 串档",
+      "pass": true,
+      "actual": "无2041-07",
+      "expected": "无 2041-07"
+    },
+    {
+      "id": "M9005-B2-r2",
+      "title": "第3轮 wife→my1 后：男1973-07、默认2035-09、无女性退休口径残留",
+      "pass": true,
+      "actual": "{\"gender\":\"male\",\"birth\":\"1973-07\",\"retire\":[\"2035-09\",\"2035-09\"]}",
+      "expected": "male/1973-07, 2035-09 x2"
+    },
+    {
+      "id": "M9005-B2g-r2",
+      "title": "第3轮男性态无 2041-07 串档",
+      "pass": true,
+      "actual": "无2041-07",
+      "expected": "无 2041-07"
+    },
+    {
+      "id": "M9005-B3a",
+      "title": "男 2038-10 硬 error 含上限2038-09（非2041-07/2044档）",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[\"退休年月 2038-10 晚于合法上限 2038-09（弹性延迟最多 3 年），不能比较\"]}",
+      "expected": "1 error 含2038-09"
+    },
+    {
+      "id": "M9005-B3b",
+      "title": "超上限硬阻断不跳结果页",
+      "pass": true,
+      "actual": "landed=false",
+      "expected": "false"
+    },
+    {
+      "id": "M9005-B4",
+      "title": "两卡退休年月/Z/性质/窗口各自独立不串值",
+      "pass": true,
+      "actual": "[{\"retireYM\":\"2033-07\",\"z\":\"0.6\",\"segType\":\"flexible\",\"windowStartYM\":\"2026-09\",\"retireTouched\":true},{\"retireYM\":\"2038-09\",\"z\":\"3.0\",\"segType\":\"enterprise\",\"windowStartYM\":\"2030-01\",\"retireTouched\":true}]",
+      "expected": "卡0=2033-07/0.6/flexible/2026-09 卡1=2038-09/3.0/enterprise/2030-01"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "startedAt": "2026-12-02T17:28:54.132Z",
+  "checks": [
+    {
+      "id": "M9005-E1a",
+      "title": "女干部2036-06=warning含下限2036-07/0error",
+      "pass": true,
+      "actual": "[{\"warnings\":[\"退休年月 2036-06 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）\"],\"errors\":[]},{\"warnings\":[],\"errors\":[]}]",
+      "expected": "1 warning 含2036-07"
+    },
+    {
+      "id": "M9005-E1b",
+      "title": "对照卡2036-07干净",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[]/[]"
+    },
+    {
+      "id": "M9005-E1c",
+      "title": "无男性2041-07",
+      "pass": true,
+      "actual": "无",
+      "expected": "无2041-07"
+    },
+    {
+      "id": "M9005-E1d",
+      "title": "warning不阻断：真跳结果页",
+      "pass": true,
+      "actual": "landed=true",
+      "expected": "true"
+    },
+    {
+      "id": "M9005-E2a",
+      "title": "男2033-06=warning含下限2033-07/0error",
+      "pass": true,
+      "actual": "[{\"warnings\":[\"退休年月 2033-06 早于原法定退休年月 2033-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）\"],\"errors\":[]},{\"warnings\":[],\"errors\":[]}]",
+      "expected": "1 warning 含2033-07"
+    },
+    {
+      "id": "M9005-E2b",
+      "title": "对照卡2033-07干净",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[]/[]"
+    },
+    {
+      "id": "M9005-E2c",
+      "title": "男性文案无2041-07且无2036-07误套",
+      "pass": true,
+      "actual": "无",
+      "expected": "无2041-07/2036-07"
+    },
+    {
+      "id": "M9005-E2d",
+      "title": "warning不阻断：真跳结果页",
+      "pass": true,
+      "actual": "landed=true",
+      "expected": "true"
+    }
+  ],
+  "finishedAt": "2026-12-02T17:29:58.254Z",
+  "e1": {
+    "tag": "cadre2036-06",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "cadre",
+      "birthYM": "1981-07"
+    },
+    "plans": [
+      {
+        "retireYM": "2036-06",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2036-07",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "modelIssues": [
+      {
+        "warnings": [
+          "退休年月 2036-06 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+        ],
+        "errors": []
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": true,
+    "columns": [
+      {
+        "P": 9820.83,
+        "R": 393770,
+        "JA": 4189.67,
+        "eligible": true
+      },
+      {
+        "P": 8990.42,
+        "R": 73332,
+        "JA": 3781.44,
+        "eligible": true
+      }
+    ]
+  },
+  "e2": {
+    "tag": "male2033-06",
+    "ctx": {
+      "gender": "male",
+      "femaleType": "worker",
+      "birthYM": "1973-07"
+    },
+    "plans": [
+      {
+        "retireYM": "2033-06",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2033-07",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "modelIssues": [
+      {
+        "warnings": [
+          "退休年月 2033-06 早于原法定退休年月 2033-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+        ],
+        "errors": []
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": true,
+    "columns": [
+      {
+        "P": 13772.25,
+        "R": 255162.96,
+        "JA": 5875.28,
+        "eligible": true
+      },
+      {
+        "P": 13290.69,
+        "R": 47724,
+        "JA": 5724.41,
+        "eligible": true
+      }
+    ]
+  }
+}

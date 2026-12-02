@@ -1,0 +1,76 @@
+﻿=== TST-02-MT-9005 GUI env block evidence 2026-12-02T17:00:22.4888284+08:00 ===
+
+## query session
+ SESSIONNAME               USERNAME                 ID  STATE   TYPE        DEVICE 
+>services                                            0  Disc                        
+ console                                             1  Conn                        
+ rdp-tcp#0                 Administrator             2  Active                      
+ rdp-tcp                                         65536  Listen                      
+
+## port 40215
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1        40215          9560
+
+
+
+
+## owning process 9560
+
+
+Id          : 9560
+ProcessName : 微信开发者工具
+StartTime   : 2026/12/2 16:20:17
+
+
+
+
+
+## cli40215 keeper log
+[2026-12-02T08:20:03.960Z] CLI_BEGIN auto --project "C:\Users\Administrator\Desktop\Wechat projects\pension" --auto-port 40215 (Node spawn shell:true, space-safe)
+[2026-12-02T08:20:03.988Z] 60964 LISTEN -> IDE 宸插氨缁紝寮€濮?spawn cli auto
+[2026-12-02T08:20:04.117Z] SPAWNED cli auto pid=9300
+- initialize
+
+(node:7776) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `寰俊寮€鍙戣€呭伐鍏?--trace-deprecation ...` to show where the warning was created)
+鈭?IDE server has started, listening on http://127.0.0.1:60964
+- preparing
+- Fetching AppID () permissions
+鈭?Using AppID: wx9c012db494b84dae
+鈭?auto
+{
+  "autoPort": 40215,
+  "requestedAutoPort": 40215
+}
+[2026-12-02T08:20:34.577Z] 40215 LISTEN after ~12s -> CLI_OK
+
+## git HEAD
+1a104b9 docs(BUG-02-0024): 淇fixed鎻愪氦hash涓篴mend鍚巄064bc3骞堕噸璺戝弻闂ㄧ鎶ュ憡
+b064bc3 fix(BUG-02-0024): compare椤靛叡浜玞tx浜嬩欢鍚屾+閫€浼戜笅闄恮arning鍒嗙骇+鏂囦欢瀵煎叆閲嶇疆鏂规鍗?ab5d631 docs(楠岀畻): BUG-02-0024 瀹樻柟閫€浼戝勾榫勪笂涓嬮檺楠岀畻锛堜粎鏂囨。锛屼笉鏀逛骇鍝佺爜/鐭╅樀锛?
+?? NUL
+?? system_test/TST-02-MT-9005/logs/env-block-20261202-block-env.txt
+?? temp/
+
+## probe runs (retry outputs appended separately)
+
+
+########## probe111 16:47 (healthy baseline, entry keys=1) 2026-12-02T17:00:43.4364834+08:00 ##########
+{"ok":false,"err":"Error: Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.\n    at Connection.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Connection.js:1:985)\n    at Transport.emit (node:events:509:28)\n    at WebSocket.<anonymous> (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Transport.js:1:220)\n    at WebSocket.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\event-target.js:120:16)\n    at WebSocket.emit (node:events:509:28)\n    at Receiver.receiverOnMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\websocket.js:807:20)\n    at Receiver.emit (node:events:509:28)\n    at Receiver.dataMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:448:14)\n    at Receiver.getData (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:377:17)\n    at Receiver.startLoop (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:158:22)"}
+
+
+
+########## probe111 after failure ~16:54 2026-12-02T17:00:44.0772693+08:00 ##########
+{"ok":false,"err":"Error: Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.\n    at Connection.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Connection.js:1:985)\n    at Transport.emit (node:events:509:28)\n    at WebSocket.<anonymous> (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Transport.js:1:220)\n    at WebSocket.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\event-target.js:120:16)\n    at WebSocket.emit (node:events:509:28)\n    at Receiver.receiverOnMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\websocket.js:807:20)\n    at Receiver.emit (node:events:509:28)\n    at Receiver.dataMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:448:14)\n    at Receiver.getData (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:377:17)\n    at Receiver.startLoop (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:158:22)"}
+
+
+
+########## probe-reconnect111 搂12.1-9 level1 2026-12-02T17:00:44.7177000+08:00 ##########
+{"ok":false,"err":"Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."}
+
+
+
+########## probe-relaunch111 搂12.1-9 level2 (reLaunch + 30s poll) 2026-12-02T17:00:45.3532301+08:00 ##########
+{"ok":false,"path":null,"keys":0,"log":["reLaunch ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try0 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try1 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try2 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try3 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try4 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try5 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try6 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try7 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try8 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try9 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try10 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try11 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try12 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try13 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null.","try14 ERR Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."]}
+

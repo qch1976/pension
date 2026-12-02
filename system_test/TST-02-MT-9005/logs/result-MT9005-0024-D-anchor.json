@@ -1,0 +1,276 @@
+{
+  "script": "D-anchor",
+  "startedAt": "2026-12-02T17:24:23.184Z",
+  "head": null,
+  "samples": [
+    {
+      "key": "male",
+      "birth": "1965-01",
+      "statutory": "2025-02",
+      "delay": 1,
+      "flexMin": "2025-01",
+      "flexMax": "2028-02",
+      "note": "男 起点锚点"
+    },
+    {
+      "key": "male",
+      "birth": "1973-07",
+      "statutory": "2035-09",
+      "delay": 26,
+      "flexMin": "2033-07",
+      "flexMax": "2038-09",
+      "note": "男 my1 核心 cohort（62岁2月，非2036-07/63岁）"
+    },
+    {
+      "key": "male",
+      "birth": "1976-09",
+      "statutory": "2039-09",
+      "delay": 36,
+      "flexMin": "2036-09",
+      "flexMax": "2042-09",
+      "note": "男 封顶 cohort（63岁）"
+    },
+    {
+      "key": "cadre",
+      "birth": "1970-01",
+      "statutory": "2025-02",
+      "delay": 1,
+      "flexMin": "2025-01",
+      "flexMax": "2028-02",
+      "note": "女干部 起点锚点"
+    },
+    {
+      "key": "cadre",
+      "birth": "1981-09",
+      "statutory": "2039-09",
+      "delay": 36,
+      "flexMin": "2036-09",
+      "flexMax": "2042-09",
+      "note": "女干部 封顶 cohort（58岁）"
+    },
+    {
+      "key": "worker",
+      "birth": "1975-01",
+      "statutory": "2025-02",
+      "delay": 1,
+      "flexMin": "2025-01",
+      "flexMax": "2028-02",
+      "note": "女工人 起点锚点"
+    },
+    {
+      "key": "worker",
+      "birth": "1984-11",
+      "statutory": "2039-11",
+      "delay": 60,
+      "flexMin": "2034-11",
+      "flexMax": "2042-11",
+      "note": "女工人 封顶 cohort（55岁；工人过渡末档延迟60月，非36）"
+    }
+  ],
+  "finishedAt": "2026-12-02T17:24:23.205Z",
+  "checks": [
+    {
+      "id": "M9005-D-male-1965-01",
+      "t": "男 起点锚点 法定退休年月",
+      "pass": true,
+      "actual": "2025-02",
+      "expected": "2025-02"
+    },
+    {
+      "id": "M9005-D-male-1965-01-d",
+      "t": "男 起点锚点 延迟月数",
+      "pass": true,
+      "actual": "1",
+      "expected": "1"
+    },
+    {
+      "id": "M9005-D-male-1965-01-lo",
+      "t": "男 起点锚点 弹性下限",
+      "pass": true,
+      "actual": "2025-01",
+      "expected": "2025-01"
+    },
+    {
+      "id": "M9005-D-male-1965-01-hi",
+      "t": "男 起点锚点 弹性上限",
+      "pass": true,
+      "actual": "2028-02",
+      "expected": "2028-02"
+    },
+    {
+      "id": "M9005-D-male-1973-07",
+      "t": "男 my1 核心 cohort（62岁2月，非2036-07/63岁） 法定退休年月",
+      "pass": true,
+      "actual": "2035-09",
+      "expected": "2035-09"
+    },
+    {
+      "id": "M9005-D-male-1973-07-d",
+      "t": "男 my1 核心 cohort（62岁2月，非2036-07/63岁） 延迟月数",
+      "pass": true,
+      "actual": "26",
+      "expected": "26"
+    },
+    {
+      "id": "M9005-D-male-1973-07-lo",
+      "t": "男 my1 核心 cohort（62岁2月，非2036-07/63岁） 弹性下限",
+      "pass": true,
+      "actual": "2033-07",
+      "expected": "2033-07"
+    },
+    {
+      "id": "M9005-D-male-1973-07-hi",
+      "t": "男 my1 核心 cohort（62岁2月，非2036-07/63岁） 弹性上限",
+      "pass": true,
+      "actual": "2038-09",
+      "expected": "2038-09"
+    },
+    {
+      "id": "M9005-D-male-1976-09",
+      "t": "男 封顶 cohort（63岁） 法定退休年月",
+      "pass": true,
+      "actual": "2039-09",
+      "expected": "2039-09"
+    },
+    {
+      "id": "M9005-D-male-1976-09-d",
+      "t": "男 封顶 cohort（63岁） 延迟月数",
+      "pass": true,
+      "actual": "36",
+      "expected": "36"
+    },
+    {
+      "id": "M9005-D-male-1976-09-lo",
+      "t": "男 封顶 cohort（63岁） 弹性下限",
+      "pass": true,
+      "actual": "2036-09",
+      "expected": "2036-09"
+    },
+    {
+      "id": "M9005-D-male-1976-09-hi",
+      "t": "男 封顶 cohort（63岁） 弹性上限",
+      "pass": true,
+      "actual": "2042-09",
+      "expected": "2042-09"
+    },
+    {
+      "id": "M9005-D-cadre-1970-01",
+      "t": "女干部 起点锚点 法定退休年月",
+      "pass": true,
+      "actual": "2025-02",
+      "expected": "2025-02"
+    },
+    {
+      "id": "M9005-D-cadre-1970-01-d",
+      "t": "女干部 起点锚点 延迟月数",
+      "pass": true,
+      "actual": "1",
+      "expected": "1"
+    },
+    {
+      "id": "M9005-D-cadre-1970-01-lo",
+      "t": "女干部 起点锚点 弹性下限",
+      "pass": true,
+      "actual": "2025-01",
+      "expected": "2025-01"
+    },
+    {
+      "id": "M9005-D-cadre-1970-01-hi",
+      "t": "女干部 起点锚点 弹性上限",
+      "pass": true,
+      "actual": "2028-02",
+      "expected": "2028-02"
+    },
+    {
+      "id": "M9005-D-cadre-1981-09",
+      "t": "女干部 封顶 cohort（58岁） 法定退休年月",
+      "pass": true,
+      "actual": "2039-09",
+      "expected": "2039-09"
+    },
+    {
+      "id": "M9005-D-cadre-1981-09-d",
+      "t": "女干部 封顶 cohort（58岁） 延迟月数",
+      "pass": true,
+      "actual": "36",
+      "expected": "36"
+    },
+    {
+      "id": "M9005-D-cadre-1981-09-lo",
+      "t": "女干部 封顶 cohort（58岁） 弹性下限",
+      "pass": true,
+      "actual": "2036-09",
+      "expected": "2036-09"
+    },
+    {
+      "id": "M9005-D-cadre-1981-09-hi",
+      "t": "女干部 封顶 cohort（58岁） 弹性上限",
+      "pass": true,
+      "actual": "2042-09",
+      "expected": "2042-09"
+    },
+    {
+      "id": "M9005-D-worker-1975-01",
+      "t": "女工人 起点锚点 法定退休年月",
+      "pass": true,
+      "actual": "2025-02",
+      "expected": "2025-02"
+    },
+    {
+      "id": "M9005-D-worker-1975-01-d",
+      "t": "女工人 起点锚点 延迟月数",
+      "pass": true,
+      "actual": "1",
+      "expected": "1"
+    },
+    {
+      "id": "M9005-D-worker-1975-01-lo",
+      "t": "女工人 起点锚点 弹性下限",
+      "pass": true,
+      "actual": "2025-01",
+      "expected": "2025-01"
+    },
+    {
+      "id": "M9005-D-worker-1975-01-hi",
+      "t": "女工人 起点锚点 弹性上限",
+      "pass": true,
+      "actual": "2028-02",
+      "expected": "2028-02"
+    },
+    {
+      "id": "M9005-D-worker-1984-11",
+      "t": "女工人 封顶 cohort（55岁；工人过渡末档延迟60月，非36） 法定退休年月",
+      "pass": true,
+      "actual": "2039-11",
+      "expected": "2039-11"
+    },
+    {
+      "id": "M9005-D-worker-1984-11-d",
+      "t": "女工人 封顶 cohort（55岁；工人过渡末档延迟60月，非36） 延迟月数",
+      "pass": true,
+      "actual": "60",
+      "expected": "60"
+    },
+    {
+      "id": "M9005-D-worker-1984-11-lo",
+      "t": "女工人 封顶 cohort（55岁；工人过渡末档延迟60月，非36） 弹性下限",
+      "pass": true,
+      "actual": "2034-11",
+      "expected": "2034-11"
+    },
+    {
+      "id": "M9005-D-worker-1984-11-hi",
+      "t": "女工人 封顶 cohort（55岁；工人过渡末档延迟60月，非36） 弹性上限",
+      "pass": true,
+      "actual": "2042-11",
+      "expected": "2042-11"
+    },
+    {
+      "id": "M9005-D-deny2036",
+      "t": "男1973-07 绝不得 2036-07/63岁一刀切",
+      "pass": true,
+      "actual": "2035-09",
+      "expected": "!=2036-07"
+    }
+  ]
+}

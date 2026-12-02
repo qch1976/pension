@@ -1290,6 +1290,16 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 **代码现状（dev box 独立 node 取值，只验不改）**：核心 `calculator/retireSchedule.js` 对男 1973-07 输出 stat=**2035-09**/delay=26/flexMin=2033-07/flexMax=2038-09，与官方一致；三类锚点（1965-01、1970-01、1975-01 起始，1976-09、1981-09、1984-11 封顶，1981-07 三档）全部匹配；UT-1037（男1973-07=2035-09）、round1-fixes、UT-1042 已锁定。故 2036-07/63 岁**不可能由本模块产生**，偏差来自调用层：①误把 63 岁封顶年龄对所有男性 `birthYM+63年`（较官方法定晚 10 个月）；或②方案卡取错 key/birthYM（串卡/文件头/跨文件状态残留，与本工单「女干部卡显男性 2041.7」同源）。具体行号由 worker3 task-110 独立定位。
 
 **修复口径（供 worker3）**：法定退休年月统一走 `Schedule.statutoryRetireYM(keyOf(...),birthYM)`，禁止调用方另写 63/58/55 常数；「上限」若指可选最晚月=stat+36（弹性延迟、协商一致），不得称法定年龄或把 63 套给过渡期 cohort；下限=原法定年龄、warning 不阻断；逐卡独立取性别/身份/退休年月、界面值唯一权威（REQ-02-IN-007）；回归 UT-1037/round1/UT-1042/MT-9005。
+**tester worker4 独立 GUI 验收（task-111，2026-12-03 01:13–01:32 GMT+8，HEAD=1a104b9，常驻 automator 40215，只 connect/disconnect，未改产品码）：单次投递全绿。**
+
+- 汇总：`system_test/TST-02-MT-9005/logs/result-MT9005-0024-RUNALL-20261203.json` `{ok:true, A:0,B:0,C:0,D:0,U:0}`；正式报告 `system_test/TST-02-MT-9005/EVIDENCE-MT9005-0024-20261203.md`。
+- 脚本A（mt9005-0024-gui.js）14/14：女干部两卡 2031-07=warning（文案锚原法定下限 2036-07、0 error、绝无男性 2041-07）/2036-07 干净，开始比较真跳结果页 2 方案；女工人 2031-07 合法、2031-06=warning 含 2031-07 仍放行；硬阻断保持：女干 2043-01 超上限 2042-06 error、2026-08 早于窗口 2026-09 error，均 landed=false。
+- 脚本B（mt9005-0024-male-gui.js）15/15：e7-my1 男 1973-07 两卡默认退休=法定 2035-09；反复交替 load wife4/my1 三轮 gender=male、birth=1973-07、退休恒 2035-09，无女性卡残留、每轮无 2041-07；2038-10 晚于弹性上限 2038-09 硬 error landed=false；两卡 2033-07/0.6/flexible/窗口2026-09 与 2038-09/3.0/enterprise/窗口2030-01 独立不串值。
+- 脚本D（mt9005-0024-anchor.js，独立 node 直调 retireSchedule）29/29：官方锚点全匹配——男 1965-01=2025-02、男 1973-07=法定 2035-09/延迟26/下限2033-07/上限2038-09、男 1976-09=2039-09（63岁封顶）；女干 1970-01=2025-02、1981-09=2039-09；女工 1975-01=2025-02、1984-11=2039-11（延迟60）；并断言男1973-07 绝不等于 2036-07。
+- 脚本E（mt9005-0024-bound.js，下限前一月边界）8/8：依 planModel 0018 分级，女干 2036-06、男 2033-06 均为「含本身份下限文案的 warning、0 error、不阻断真跳结果页」，对照卡 2036-07/2033-07 干净。
+- 零回归：脚本C（0018）3/3 基本页女工人 2031-07 warning 不阻断真跳结果页 P=6290.19；TST-02-UT-1047（0023 年度 Z=1.5/2027 总额218088）独立重跑 57/57。
+- 原生 mp.screenshot 证据 7 张（真页非白屏/二维码，PNG 279×603）：logs/MT9005-A1-cadre-2031-07-warning-allow.png、A3-worker-2031-06-warning.png、A5-harderror-block.png、B1-male-1973-result.png、E1-cadre-2036-06-warning-allow.png、E2-male-2033-06-warning-allow.png、C1-0018-warning-not-block.png。
+- 结论：修复经 tester 独立 GUI/node 取值全部通过。按收口纪律本单保持 **fixed（不转 closed）**，矩阵 TST-02-MT-9005 行保持 FAIL，待项目主亲自手测 MT-9005 PASS 后由 Manager 改行 PASS 并关单。（环境侧 00:12/00:54 两次 sshd/IDE 阻断已由项目主 01:10 mstsc 恢复，过程证据 EVIDENCE-block-20261203-sshd.md / -ide-missing.md。）
 ### bug status
 **bug status**: fixed（developer worker3 2026-12-02 task-110 完成根因定位+修复+UT/全量 node 回归；非终态，待 tester worker4 独立 GUI 验收与项目主 MT-9005 手测 PASS 后方可 closed；commit b064bc3，dev box 本地未 push）
 

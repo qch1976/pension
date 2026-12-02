@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-02T17:23:45.045Z",
+  "testcase": "TST-02-MT-9005",
+  "bug": "BUG-02-0024",
+  "script": "C-regression-0018",
+  "port": 40215,
+  "baseline": "1a104b9",
+  "preCalc": {
+    "route": "pages/index/index",
+    "gender": "female",
+    "femaleType": "worker",
+    "birthYM": "1981-07",
+    "retireYM": "2031-07",
+    "retireHint": "按P-05对照表，您的法定退休年月为 2034-11（较原法定年龄延迟 40 个月）；当前选择 2031-07，属弹性提前/延迟范围（各不超过3年、提前不低于原法定年龄，且须满足最低缴费年限）",
+    "errorMsg": ""
+  },
+  "calc": {
+    "landed": true,
+    "path": "pages/result/result",
+    "P": 6290.19,
+    "errorMsg": ""
+  },
+  "finishedAt": "2026-12-02T17:24:22.949Z",
+  "checks": [
+    {
+      "id": "M9005-C1a",
+      "title": "基本页 女工人 退休年月2031-07（文件值保留）",
+      "pass": true,
+      "actual": "{\"g\":\"female\",\"ft\":\"worker\",\"r\":\"2031-07\"}",
+      "expected": "female/worker/2031-07"
+    },
+    {
+      "id": "M9005-C1b",
+      "title": "基本页提示女性口径（含2031-07、绝无2041-07）",
+      "pass": true,
+      "actual": "hint=按P-05对照表，您的法定退休年月为 2034-11（较原法定年龄延迟 40 个月）；当前选择 2031-07，属弹性提前/延迟范围（各不超过3年、提前不低于原法定年龄，且须满足最低缴费年限）",
+      "expected": "含2031-07 无2041-07"
+    },
+    {
+      "id": "M9005-C1c",
+      "title": "0018 零回归：warning 不阻断，真跳结果页且 P>0",
+      "pass": true,
+      "actual": "landed=true P=6290.19",
+      "expected": "result页 P>0"
+    }
+  ]
+}

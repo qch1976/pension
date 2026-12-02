@@ -1,0 +1,37 @@
+{
+  "runAt": "2026-12-02T17:24:23.474Z",
+  "port": 40215,
+  "ok": true,
+  "results": [
+    {
+      "name": "A-wife4",
+      "script": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-MT-9005\\mt9005-0024-gui.js",
+      "code": 0,
+      "ms": 174677
+    },
+    {
+      "name": "B-male",
+      "script": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-MT-9005\\mt9005-0024-male-gui.js",
+      "code": 0,
+      "ms": 182180
+    },
+    {
+      "name": "C-0018",
+      "script": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-MT-9005\\mt9005-0024-regress-gui.js",
+      "code": 0,
+      "ms": 38728
+    },
+    {
+      "name": "D-anchor",
+      "script": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-MT-9005\\mt9005-0024-anchor.js",
+      "code": 0,
+      "ms": 238
+    },
+    {
+      "name": "U-0023",
+      "script": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\developer_test\\TST-02-UT-1047\\year-base-z-convert-check.js",
+      "code": 0,
+      "ms": 228
+    }
+  ]
+}

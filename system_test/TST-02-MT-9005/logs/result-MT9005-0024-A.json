@@ -1,0 +1,373 @@
+{
+  "at": "2026-12-02T17:17:57.652Z",
+  "testcase": "TST-02-MT-9005",
+  "bug": "BUG-02-0024",
+  "script": "A-wife4-cadre-worker",
+  "port": 40215,
+  "fixture": "e7-wife4.txt",
+  "baseline": "1a104b9",
+  "landed": "pages/entry/entry",
+  "a1Cadre": {
+    "tag": "cadre",
+    "fileName": "e7-wife4.txt",
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "cadre",
+      "birthYM": "1981-07",
+      "historyEndYM": "2025-12"
+    },
+    "plans": [
+      {
+        "retireYM": "2031-07",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2036-07",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "guiIssues": {
+      "available": false,
+      "why": "selectAllComponents returned 0"
+    },
+    "modelIssues": [
+      {
+        "warnings": [
+          "退休年月 2031-07 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+        ],
+        "errors": []
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": true,
+    "columns": [
+      {
+        "P": 8071.03,
+        "R": 207910.56,
+        "JA": 3125.5,
+        "eligible": true
+      },
+      {
+        "P": 8990.42,
+        "R": 73332,
+        "JA": 3781.44,
+        "eligible": true
+      }
+    ]
+  },
+  "a2Worker": {
+    "tag": "worker",
+    "fileName": "e7-wife4.txt",
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "worker",
+      "birthYM": "1981-07",
+      "historyEndYM": "2025-12"
+    },
+    "plans": [
+      {
+        "retireYM": "2031-07",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2034-11",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "guiIssues": {
+      "available": false,
+      "why": "selectAllComponents returned 0"
+    },
+    "modelIssues": [
+      {
+        "warnings": [],
+        "errors": []
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": true,
+    "columns": [
+      {
+        "P": 8071.03,
+        "R": 207910.56,
+        "JA": 3125.5,
+        "eligible": true
+      },
+      {
+        "P": 8465.44,
+        "R": 61692,
+        "JA": 3419.46,
+        "eligible": true
+      }
+    ]
+  },
+  "a3WorkerWarn": {
+    "tag": "workerWarn",
+    "fileName": "e7-wife4.txt",
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "worker",
+      "birthYM": "1981-07",
+      "historyEndYM": "2025-12"
+    },
+    "plans": [
+      {
+        "retireYM": "2031-06",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2034-11",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "guiIssues": {
+      "available": false,
+      "why": "selectAllComponents returned 0"
+    },
+    "modelIssues": [
+      {
+        "warnings": [
+          "退休年月 2031-06 早于原法定退休年月 2031-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）"
+        ],
+        "errors": []
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": true,
+    "columns": [
+      {
+        "P": 7986.42,
+        "R": 204760.4,
+        "JA": 3052.52,
+        "eligible": true
+      },
+      {
+        "P": 8465.44,
+        "R": 61692,
+        "JA": 3419.46,
+        "eligible": true
+      }
+    ]
+  },
+  "a4OverMax": {
+    "tag": "overMax",
+    "fileName": "e7-wife4.txt",
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "cadre",
+      "birthYM": "1981-07",
+      "historyEndYM": "2025-12"
+    },
+    "plans": [
+      {
+        "retireYM": "2043-01",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2039-06",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "guiIssues": {
+      "available": false,
+      "why": "selectAllComponents returned 0"
+    },
+    "modelIssues": [
+      {
+        "warnings": [],
+        "errors": [
+          "退休年月 2043-01 晚于合法上限 2042-06（弹性延迟最多 3 年），不能比较"
+        ]
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": false,
+    "columns": []
+  },
+  "a5BeforeWindow": {
+    "tag": "beforeWin",
+    "fileName": "e7-wife4.txt",
+    "route": "pages/compare/compare",
+    "ctx": {
+      "gender": "female",
+      "femaleType": "cadre",
+      "birthYM": "1981-07",
+      "historyEndYM": "2025-12"
+    },
+    "plans": [
+      {
+        "retireYM": "2026-08",
+        "z": "1.3",
+        "segType": "flexible",
+        "windowStartYM": "",
+        "retireTouched": true
+      },
+      {
+        "retireYM": "2039-06",
+        "z": "0.6",
+        "segType": "enterprise",
+        "windowStartYM": "",
+        "retireTouched": true
+      }
+    ],
+    "guiIssues": {
+      "available": false,
+      "why": "selectAllComponents returned 0"
+    },
+    "modelIssues": [
+      {
+        "warnings": [],
+        "errors": [
+          "退休年月 2026-08 早于比较窗口起点 2026-09，不能比较"
+        ]
+      },
+      {
+        "warnings": [],
+        "errors": []
+      }
+    ],
+    "landed": false,
+    "columns": []
+  },
+  "finishedAt": "2026-12-02T17:20:42.047Z",
+  "checks": [
+    {
+      "id": "M9005-A1a",
+      "title": "女干部卡1 2031-07 为 warning（含原法定下限2036-07）",
+      "pass": true,
+      "actual": "{\"warnings\":[\"退休年月 2031-07 早于原法定退休年月 2036-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）\"],\"errors\":[]}",
+      "expected": "1 warning 含2036-07, 0 error"
+    },
+    {
+      "id": "M9005-A1b",
+      "title": "女干部卡2 2036-07 无 warning 无 error",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[] / []"
+    },
+    {
+      "id": "M9005-A1c",
+      "title": "两卡全文绝无男性下限 2041-07",
+      "pass": true,
+      "actual": "无2041-07",
+      "expected": "无 2041-07"
+    },
+    {
+      "id": "M9005-A1d",
+      "title": "warning 不阻断：开始比较真跳结果页",
+      "pass": true,
+      "actual": "landed=true",
+      "expected": "true"
+    },
+    {
+      "id": "M9005-A1e",
+      "title": "结果页为 2 个方案",
+      "pass": true,
+      "actual": "columns=2",
+      "expected": "2"
+    },
+    {
+      "id": "M9005-A2a",
+      "title": "女工人 2031-07 卡无 warning 无 error",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[]}",
+      "expected": "[] / []"
+    },
+    {
+      "id": "M9005-A2b",
+      "title": "女工人文案绝无 2041-07",
+      "pass": true,
+      "actual": "无2041-07",
+      "expected": "无 2041-07"
+    },
+    {
+      "id": "M9005-A2c",
+      "title": "女工人 2031-07 真跳结果页",
+      "pass": true,
+      "actual": "landed=true",
+      "expected": "true"
+    },
+    {
+      "id": "M9005-A3a",
+      "title": "女工人 2031-06 为 warning 含下限2031-07",
+      "pass": true,
+      "actual": "{\"warnings\":[\"退休年月 2031-06 早于原法定退休年月 2031-07（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）\"],\"errors\":[]}",
+      "expected": "1 warning 含2031-07, 0 error"
+    },
+    {
+      "id": "M9005-A3b",
+      "title": "warning 不阻断：2031-06 仍真跳结果页",
+      "pass": true,
+      "actual": "landed=true",
+      "expected": "true"
+    },
+    {
+      "id": "M9005-A4a",
+      "title": "女干部 2043-01 为硬 error 含上限2042-06",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[\"退休年月 2043-01 晚于合法上限 2042-06（弹性延迟最多 3 年），不能比较\"]}",
+      "expected": "1 error 含2042-06"
+    },
+    {
+      "id": "M9005-A4b",
+      "title": "超上限硬阻断：不跳结果页",
+      "pass": true,
+      "actual": "landed=false",
+      "expected": "false"
+    },
+    {
+      "id": "M9005-A5a",
+      "title": "2026-08 为硬 error（早于比较窗口2026-09）",
+      "pass": true,
+      "actual": "{\"warnings\":[],\"errors\":[\"退休年月 2026-08 早于比较窗口起点 2026-09，不能比较\"]}",
+      "expected": "1 error 含2026-09"
+    },
+    {
+      "id": "M9005-A5b",
+      "title": "窗口硬阻断：不跳结果页",
+      "pass": true,
+      "actual": "landed=false",
+      "expected": "false"
+    }
+  ]
+}
