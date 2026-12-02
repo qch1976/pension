@@ -43,9 +43,11 @@ Component({
     },
 
     // ---- ① 基本信息 ----
-    setGender: function (e) { this.setData({ gender: e.currentTarget.dataset.v }); },
-    setFemaleType: function (e) { this.setData({ femaleType: e.currentTarget.dataset.v }); },
-    onBirth: function (e) { this.setData({ birthYM: e.detail.value }); },
+    // BUG-02-0024：性别/身份/出生变化后必须通知 compare 页刷新 ctx（triggerEvent），
+    // 否则页面 data.ctx 停留在导入时的兼底 male，方案卡按男性下限 2041-07 误报并阻断比较。
+    setGender: function (e) { this.setData({ gender: e.currentTarget.dataset.v }, this.notifyCtxChange); },
+    setFemaleType: function (e) { this.setData({ femaleType: e.currentTarget.dataset.v }, this.notifyCtxChange); },
+    onBirth: function (e) { this.setData({ birthYM: e.detail.value }, this.notifyCtxChange); },
     onWorkStart: function (e) { this.setData({ workStartYM: e.detail.value }); },
 
     // ---- ② 视同 ----
@@ -67,7 +69,8 @@ Component({
     },
     onSegDate: function (e) {
       var i = e.currentTarget.dataset.i, k = e.currentTarget.dataset.k;
-      this.setData({ ['segments[' + i + '].' + k]: e.detail.value }, this.recomputeWarnings);
+      var self = this;
+      this.setData({ ['segments[' + i + '].' + k]: e.detail.value }, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
     },
     onSegBase: function (e) {
       var i = e.currentTarget.dataset.i;
@@ -75,12 +78,13 @@ Component({
     },
     addSegment: function () {
       var list = this.data.segments.concat([{ type: 'enterprise', startYM: '2000-01', endYM: '2000-12', baseMonthly: '' }]);
-      this.setData({ segments: list });
+      this.setData({ segments: list }, this.notifyCtxChange);
     },
     delSegment: function (e) {
       var list = this.data.segments.slice();
       list.splice(e.currentTarget.dataset.i, 1);
-      this.setData({ segments: list }, this.recomputeWarnings);
+      var self = this;
+      this.setData({ segments: list }, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
     },
     copyLastSegment: function () {
       var list = this.data.segments;
@@ -88,7 +92,8 @@ Component({
       var last = list[list.length - 1];
       var ns = D.toIndex(last.startYM) + 12, ne = D.toIndex(last.endYM) + 12;
       list = list.concat([{ type: last.type, startYM: D.toYM(ns), endYM: D.toYM(ne), baseMonthly: last.baseMonthly }]);
-      this.setData({ segments: list }, this.recomputeWarnings);
+      var self = this;
+      this.setData({ segments: list }, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
       wx.showToast({ title: '已复制一段（起止+12个月）', icon: 'none' });
     },
 
@@ -96,12 +101,12 @@ Component({
       var rows = this.data.yearRows;
       var nextYear = rows.length ? String(+rows[rows.length - 1].year + 1) : String(new Date().getFullYear() - 1);
       rows = rows.concat([{ year: nextYear, startMonth: '1', type: 'enterprise', annualBase: '', months: '12' }]);
-      this.setData({ yearRows: rows }, this.recomputeWarnings);
+      this.setData({ yearRows: rows }, this.notifyCtxChange);
     },
     delYearRow: function (e) {
       var rows = this.data.yearRows.slice();
       rows.splice(e.currentTarget.dataset.i, 1);
-      this.setData({ yearRows: rows }, this.recomputeWarnings);
+      this.setData({ yearRows: rows }, this.notifyCtxChange);
     },
     setYearRowType: function (e) {
       var i = e.currentTarget.dataset.i;
@@ -109,7 +114,7 @@ Component({
     },
     onYearRow: function (e) {
       var i = e.currentTarget.dataset.i, k = e.currentTarget.dataset.k;
-      this.setData({ ['yearRows[' + i + '].' + k]: e.detail.value }, this.recomputeWarnings);
+      this.setData({ ['yearRows[' + i + '].' + k]: e.detail.value }, this.notifyCtxChange);
     },
 
     // ---- ④ 账户 / 31号文 ----
@@ -179,6 +184,12 @@ Component({
       return last;
     },
 
+    // BUG-02-0024：共享上下文（性别/身份/出生/历史末月）变化后主动通知页面，
+    // 页面据此 setData ctx 绑定给方案卡（替代只在 onReady/onShow/文件导入时同步的旧路径）。
+    notifyCtxChange: function () {
+      this.triggerEvent('contextchange', { ctx: this.getContext() });
+    },
+
     // ---- 对外：读取已持久化的共享草稿（独立 key），供三方案一致引用 ----
     readDraft: function () {
       return wx.getStorageSync(DRAFT_KEY);
@@ -200,13 +211,15 @@ Component({
       delete patch.femaleTypeFromFile;
       // 共享区不承载方案级 retire/future 利率差异项，剔除
       delete patch.retireYM;
-      this.setData(patch, this.recomputeWarnings);
+      var self = this;
+      this.setData(patch, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
       try { this.saveDraft(); } catch (e) {}
     },
 
-    // ---- 清空共享录入（只清 compare 草稿，不触碰 Phase-0 pension_input_v1） ----
+    // BUG-02-0024：清空后同样通知页面刷新 ctx，避免性别/出生清空后方案卡仍按旧 ctx 校验
     clearShared: function () {
-      this.setData(Model.buildResetData(P), this.recomputeWarnings);
+      var self = this;
+      this.setData(Model.buildResetData(P), function () { self.recomputeWarnings(); self.notifyCtxChange(); });
       try { wx.removeStorageSync(DRAFT_KEY); } catch (e) {}
     }
   }

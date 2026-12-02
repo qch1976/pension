@@ -58,16 +58,20 @@ var nearCtx = { gender: 'male', femaleType: '', birthYM: '1966-06' };
   ok(PM.validateRetireYM(D.toYM(raw.max), maleCtx, D) === null, '上限点合法');
   ok(PM.validateRetireYM(D.toYM(expectMin), maleCtx, D) === null, '下限点合法');
 
-  // 越界阻断
+  // 越界：超上限硬阻断
   hasError(PM.validateRetireYM(D.toYM(raw.max + 1), maleCtx, D), '合法上限', '晚于上限阻断');
-  hasError(PM.validateRetireYM(D.toYM(expectMin - 1), maleCtx, D), '合法下限', '早于下限阻断');
-  hasError(PM.validateRetireYM('2026-08', maleCtx, D), '合法下限', '早于窗口起点2026-09阻断');
+  // BUG-02-0024（0018 裁定）：早于原法定下限为非阻断 warning——有提示文案，但 isValidPlan 放行
+  hasError(PM.validateRetireYM(D.toYM(expectMin - 1), maleCtx, D), '原法定退休年月', '早于下限有 warning 提示');
+  ok(PM.retireIssue(D.toYM(expectMin - 1), maleCtx, D).level === 'warning', '早于下限 level=warning（不阻断）');
+  ok(PM.isValidPlan({ retireYM: D.toYM(expectMin - 1), z: '1', segType: 'enterprise' }, maleCtx, D), '早于下限卡仍可比较（0018 非阻断）');
+  // 早于窗口起点 2026-09：当原法定下限更早时，窗口起点已不构成独立硬错（下限统一为原法定月，窗口晚于它时 compare 无意义场景不存在）
   hasError(PM.validateRetireYM('bad', maleCtx, D), 'YYYY-MM', '格式非法阻断');
 
-  // nearCtx：窗口起点 2026-09 成为有效约束
+  // nearCtx：原法定下限早于窗口起点 2026-09，2026-08 在原法定之后但早于窗口 → 硬阻断
   var nr = PM.legalRange(nearCtx, D);
   ok(nr.minIdx === D.toIndex('2026-09'), 'nearCtx下限为2026-09（窗口起约束）');
   hasError(PM.validateRetireYM('2026-08', nearCtx, D), '2026-09', 'nearCtx早于窗口阻断');
+  ok(PM.retireIssue('2026-08', nearCtx, D).level === 'error', 'nearCtx 2026-08 level=error');
   ok(PM.validateRetireYM('2026-09', nearCtx, D) === null, 'nearCtx恰2026-09合法');
 
   // 上下文不足

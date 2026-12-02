@@ -20,6 +20,7 @@ Component({
 
   data: {
     errors: [],
+    warnings: [],
     startText: '' // 缴费起始月展示（手改值或动态缺省历史末月+1）
   },
 
@@ -48,10 +49,13 @@ Component({
       }
       if (text !== this.data.startText) this.setData({ startText: text });
     },
+    // BUG-02-0024：分级——warning（退休早于原法定下限，不阻断）与 error（硬错误）分开收集上报
     recheck: function () {
-      var errs = PM.planErrors(this.data.plan, this.data.ctx, D);
-      this.setData({ errors: errs });
-      this.triggerEvent('errorchange', { index: this.data.index, errors: errs });
+      var issues = PM.planIssues(this.data.plan, this.data.ctx, D);
+      var warnings = issues.filter(function (i) { return i.level === 'warning'; }).map(function (i) { return i.message; });
+      var errors = issues.filter(function (i) { return i.level === 'error'; }).map(function (i) { return i.message; });
+      this.setData({ errors: errors, warnings: warnings });
+      this.triggerEvent('errorchange', { index: this.data.index, errors: errors, warnings: warnings });
     },
 
     // 退休年月
@@ -75,9 +79,11 @@ Component({
       this.triggerEvent('change', { index: this.data.index, patch: patch });
       // 下一帧由父层回写 plan 后 observers 重算；此处也立即重算一次以保证红字及时
       var merged = Object.assign({}, this.data.plan, patch);
-      var errs = PM.planErrors(merged, this.data.ctx, D);
-      this.setData({ errors: errs });
-      this.triggerEvent('errorchange', { index: this.data.index, errors: errs });
+      var issues = PM.planIssues(merged, this.data.ctx, D);
+      var warnings = issues.filter(function (i) { return i.level === 'warning'; }).map(function (i) { return i.message; });
+      var errors = issues.filter(function (i) { return i.level === 'error'; }).map(function (i) { return i.message; });
+      this.setData({ errors: errors, warnings: warnings });
+      this.triggerEvent('errorchange', { index: this.data.index, errors: errors, warnings: warnings });
     },
 
     onDelete: function () {

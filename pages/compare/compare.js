@@ -46,11 +46,22 @@ Page({
     this.setData({ ctx: ctx });
   },
 
+  // BUG-02-0024：共享区性别/身份/出生/历史末月变化的主动通知（shared-data triggerEvent），
+  // 立即把【界面当前值】同步为方案卡校验唯一 ctx，杜绝旧的兼底 male 残留导致女性卡误报 2041-07。
+  onSharedContextChange: function (e) {
+    var ctx = (e && e.detail && e.detail.ctx) || { gender: '', femaleType: '', birthYM: '' };
+    this.setData({ ctx: ctx });
+  },
+
   // D8：开始比较
   startCompare: function () {
     var shared = this.selectComponent('#sharedData');
     var planList = this.selectComponent('#planList');
     if (!shared || !planList) return;
+
+    // BUG-02-0024：以【界面当前值】为唯一权威，点击瞬间强制再同步一次 ctx，不依赖事件时序
+    this.syncCtx();
+    var ctx = shared.getContext();
 
     // 共享入参（内部已保存草稿并做 ≤2026-08 校验）
     var built = shared.buildValidatedInput();
@@ -59,8 +70,7 @@ Page({
       return;
     }
 
-    // 取有效、非空、填全的方案
-    var ctx = this.data.ctx;
+    // 取有效、非空、填全的方案（退休年月低于原法定下限仅 warning，isValidPlan 放行）
     var plans = planList.getPlans().filter(function (p) {
       return PM.isValidPlan(p, ctx, D);
     });
@@ -117,18 +127,24 @@ Page({
       if (r.cancelled) return;
       var v = r.validation || {};
       var shared = self.selectComponent('#sharedData');
-      if (shared && v.pageData && v.ok) {
+      var planList = self.selectComponent('#planList');
+      if (shared && v.pageData) {
+        // ok 与部分导入均回填（正确部分生效，错误项列出待手工补齐）
         shared.applyPrefill(v.pageData); // common 预置共享区
-      } else if (shared && v.pageData) {
-        // 部分导入：正确部分仍回填，错误项列出待手工补齐
-        shared.applyPrefill(v.pageData);
       }
+      // BUG-02-0024：文件仅作初始回填；导入新案后以界面当前值重建方案卡，
+      // 清掉旧文件草稿中手选退休年月（retireTouched 卡不随 ctx 联动，否则跨文件残留）。
+      var freshCtx = shared ? shared.getContext() : { gender: '', femaleType: '', birthYM: '' };
       self.setData({
+        ctx: freshCtx,
         fileName: r.savedName || '',
         fileErrors: (v.invalidOrMissing || []).map(fmtErr),
         fileNotices: ((r.parsed && r.parsed.notices) || []).map(function (n) { return n.reason; })
+      }, function () {
+        if (planList && typeof planList.resetPlansForCtx === 'function') {
+          planList.resetPlansForCtx(freshCtx);
+        }
       });
-      self.syncCtx();
       if (v.ok) wx.showToast({ title: '共用数据已导入，请添加方案', icon: 'none' });
     }).catch(function () {
       wx.hideLoading();

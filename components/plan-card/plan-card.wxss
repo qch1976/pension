@@ -49,3 +49,10 @@
   line-height: 1.5;
   margin-top: 6rpx;
 }
+/* BUG-02-0024：非阻断警告（退休早于原法定下限）用蓝色信息色，区别于红错 */
+.plan-warn {
+  color: #165dff;
+  font-size: 24rpx;
+  line-height: 1.5;
+  margin-top: 6rpx;
+}

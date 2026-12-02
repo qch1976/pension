@@ -36,6 +36,8 @@
     </view>
   </view>
 
-  <!-- 校验红字（越界阻断提示） -->
+  <!-- 非阻断警告（退休早于原法定下限：提示资格，不阻断开始比较） -->
+  <view wx:for="{{warnings}}" wx:key="*this" class="plan-warn">ℹ {{item}}</view>
+  <!-- 校验红字（硬错误，越界阻断提示） -->
   <view wx:for="{{errors}}" wx:key="*this" class="plan-err">⚠ {{item}}</view>
 </view>

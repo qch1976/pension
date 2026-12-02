@@ -107,23 +107,45 @@ function validateSegType(segType) {
   return null;
 }
 
-// 校验退休年月：
-//  - 空：返回 null（由“未填全”处理）
-//  - 非空：格式合法、在 flexibleRange 内（与政策区间一致）、不早于 2026-09（LEG-000/001）。
-function validateRetireYM(retireYM, ctx, D) {
+// 退休年月问题分级（BUG-02-0024，项目主 0018 裁定）：
+//  - 返回 { level:'warning', message }：早于【原法定退休月】的弹性提前下限——仅提示，不阻断「开始比较」
+//    （《办法》第三条：弹性提前不低于原法定年龄；满足最低缴费年限为前提，资格与协商要件另算。）
+//  - 返回 { level:'error', message }：格式非法 / 晚于弹性延迟上限 / 早于比较窗口起点 2026-09 / 上下文不足——硬错误。
+//  - null：无问题。
+// 注意：下限提示中的年月必须是该卡 ctx 对应身份的原法定月（女性场景绝不能出现男性值）。
+function retireIssue(retireYM, ctx, D) {
   if (!retireYM) return null;
-  if (!/^\d{4}-\d{2}$/.test(retireYM)) return '退休年月格式应为 YYYY-MM';
-  var range = legalRange(ctx, D);
-  if (!range) return '请先在共享数据区填写性别、出生年月（女性含身份），以确定退休区间';
-  var idx = D.toIndex(retireYM);
-  if (idx < range.minIdx) {
-    return '退休年月 ' + retireYM + ' 早于合法下限 ' + range.minYM +
-      '（弹性提前不低于原法定年龄且不早于 ' + WINDOW_START_YM + '），不能比较';
+  if (!/^\d{4}-\d{2}$/.test(retireYM)) return { level: 'error', message: '退休年月格式应为 YYYY-MM' };
+  if (!hasContext(ctx)) {
+    return { level: 'error', message: '请先在共享数据区填写性别、出生年月（女性含身份），以确定退休区间' };
   }
-  if (idx > range.maxIdx) {
-    return '退休年月 ' + retireYM + ' 晚于合法上限 ' + range.maxYM + '（弹性延迟最多 3 年），不能比较';
+  var key = Schedule.keyOf(ctx.gender, ctx.femaleType);
+  var range = Schedule.flexibleRange(key, ctx.birthYM);
+  var idx = D.toIndex(retireYM);
+  // 硬错误优先：晚于弹性延迟上限 / 早于比较窗口起点（窗口晚于原法定下限时仍为硬错）
+  if (idx > range.max) {
+    return { level: 'error', message: '退休年月 ' + retireYM + ' 晚于合法上限 ' + D.toYM(range.max) + '（弹性延迟最多 3 年），不能比较' };
+  }
+  if (idx < D.toIndex(WINDOW_START_YM)) {
+    return { level: 'error', message: '退休年月 ' + retireYM + ' 早于比较窗口起点 ' + WINDOW_START_YM + '，不能比较' };
+  }
+  // 非阻断 warning：早于【本身份】原法定退休月（项目主 0018 裁定）
+  var origYM = D.toYM(range.min);
+  if (idx < range.min) {
+    return {
+      level: 'warning',
+      message: '退休年月 ' + retireYM + ' 早于原法定退休年月 ' + origYM +
+        '（弹性提前不得低于原法定年龄；如满足最低缴费年限等经办条件，不阻断比较，请自行确认资格）'
+    };
   }
   return null;
+}
+
+// 退休年月校验：保留旧签名（返回错误/警告文案字符串或 null），供既有 UT 与文案断言使用。
+// 调用方需要区分阻断/非阻断语义时改用 retireIssue / hardPlanErrors。
+function validateRetireYM(retireYM, ctx, D) {
+  var issue = retireIssue(retireYM, ctx, D);
+  return issue ? issue.message : null;
 }
 
 // BUG-02-0004（Q2=A）：缴费起始月缺省＝实际缴费最后月+1（ctx.historyEndYM 由共享区提供）。
@@ -151,15 +173,31 @@ function validateWindowStartYM(windowStartYM, ctx, retireYM, D) {
   return null;
 }
 
-// 单卡完整校验：返回错误文案数组（[]=无错误）。空卡返回 []（其“不计入方案数”由调用方判断）。
-function planErrors(plan, ctx, D) {
-  var errors = [];
+// 单卡完整问题清单（含 warning 与 error，用于卡面红字提示）。空卡返回 []。
+function planIssues(plan, ctx, D) {
+  var issues = [];
   var e;
-  if ((e = validateZ(plan.z))) errors.push(e);
-  if ((e = validateSegType(plan.segType))) errors.push(e);
-  if ((e = validateRetireYM(plan.retireYM, ctx, D))) errors.push(e);
-  if ((e = validateWindowStartYM(plan.windowStartYM, ctx, plan.retireYM, D))) errors.push(e);
-  return errors;
+  if ((e = validateZ(plan.z))) issues.push({ level: 'error', message: e });
+  if ((e = validateSegType(plan.segType))) issues.push({ level: 'error', message: e });
+  if ((e = retireIssue(plan.retireYM, ctx, D))) issues.push(e);
+  if ((e = validateWindowStartYM(plan.windowStartYM, ctx, plan.retireYM, D))) issues.push({ level: 'error', message: e });
+  return issues;
+}
+
+// 兼容旧调用：planErrors 返回纯文案数组（warning 与 error 都包含，卡面展示用）。
+function planErrors(plan, ctx, D) {
+  return planIssues(plan, ctx, D).map(function (i) { return i.message; });
+}
+
+// 仅硬错误文案（warning 不计入；开始比较的有效性判定用这个，落实 0018 非阻断裁定）。
+function hardPlanErrors(plan, ctx, D) {
+  return planIssues(plan, ctx, D).filter(function (i) { return i.level === 'error'; }).map(function (i) { return i.message; });
+}
+
+// 退休下限非阻断警告（无则 null），供 UI 分色/统计。
+function retireLowerWarning(plan, ctx, D) {
+  var issue = retireIssue(plan && plan.retireYM, ctx, D);
+  return issue && issue.level === 'warning' ? issue.message : null;
 }
 
 // 非空但未填全判定（PLN-004 反面：有任意一项但 3 项未齐）。
@@ -171,11 +209,12 @@ function isPartialPlan(plan) {
   return !plan.retireYM || !hasZ || !plan.segType;
 }
 
-// 一张卡是否“有效可比较”：非空 + 三项合法填全。
+// 一张卡是否“有效可比较”：非空 + 三项填全 + 无【硬错误】。
+// BUG-02-0024（0018 裁定）：退休年月早于原法定下限的弹性提前属于 warning，不阻断比较。
 function isValidPlan(plan, ctx, D) {
   plan = plan || {};
   if (isEmptyPlan(plan)) return false;
-  if (planErrors(plan, ctx, D).length) return false;
+  if (hardPlanErrors(plan, ctx, D).length) return false;
   // 三项须填全：z 非空且合法（validateZ 对空不报错，需在此显式要求）、退休年月/性质齐全
   var zFilled = plan.z !== '' && plan.z != null && validateZ(plan.z) === null;
   return !!plan.retireYM && zFilled && !!plan.segType;
@@ -243,6 +282,10 @@ module.exports = {
   defaultWindowStartYM: defaultWindowStartYM,
   validateWindowStartYM: validateWindowStartYM,
   legalRange: legalRange,
+  retireIssue: retireIssue,
+  hardPlanErrors: hardPlanErrors,
+  planIssues: planIssues,
+  retireLowerWarning: retireLowerWarning,
   emptyPlan: emptyPlan,
   initialPlans: initialPlans,
   syncUnspecifiedRetire: syncUnspecifiedRetire,

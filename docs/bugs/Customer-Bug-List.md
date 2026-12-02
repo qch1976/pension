@@ -1233,19 +1233,49 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 - 男性 e7-my1 场景「反复 load 不同 local input file 后问题消失」提示可能存在跨文件/跨方案卡的状态残留（性别字段或校验缓存污染），一并排查。
 
 ### root cause analysis
-（由 developer worker3 独立诊断后回填，禁止猜测行号；必须覆盖：①女干部/女工人方案卡下限为何算出 2041.7（男性值），校验用的性别/身份取自哪里，是否取错卡或取到文件头/全局残留；②warning 为何从 0018 裁定的「仅 warning 不阻断」变成阻断「开始比较」；③男性反复 load 后错误消失的状态污染路径；④与 0019 修复 commit 001ce27、REQ-02-IN-007 无条件联动 commit 2afc81b 之后的代码路径关系，给出确证而非推测。）
+**developer worker3 2026-12-02 独立实测定位（基线 ab5d631，node 直调产品模块复现，非臆测行号；核心算法 retireSchedule.js 全程未改）。**
+
+根因不在退休年龄算法（retireSchedule.js 对三档与男 1973-07 输出全部与官方一致：男 1973-07=stat 2035-09/flexMin 2033-07/flexMax 2038-09，UT-1037/1042 锁定），而在**方案比较页的共享上下文同步链路 + 退休下限的阻断分级**两处调用层缺陷：
+
+**① 女性卡误报男性下限 2041-07 的直接根因：页面 `data.ctx` 不随共享区手选更新（陈旧 ctx）。**
+- `pages/compare/compare.js` 的 `syncCtx()` 只在 `onReady`/`onShow`/文件导入末尾执行，从 `shared-data` 组件读 `{gender,femaleType,birthYM}` 写入页面 `data.ctx`，再经 properties 下发给 plan-list/plan-card。
+- `components/shared-data/shared-data.js`（基线）的 `setGender/setFemaleType/onBirth` **只 setData 组件自身数据，不向页面发任何事件**。故文件导入后项目主在共享区手选「女/女干部」，组件内部已是 female/cadre，但页面 `data.ctx` 仍停留在导入时的陈旧值（文件无性别字段时兼底/历史草稿为 male/worker，birthYM 亦可能为旧值 1981-07）。
+- node 复现（模拟组件实例直调）：`e7-wife4.txt` 导入后 `getContext()` 初值 male/worker/1981-07 → 手选女、女干部、确认出生 1981-07 后组件内 ctx=female/cadre/1981-07，但**页面若不重新 syncCtx，方案卡拿到的仍是 male/worker/1981-07**；以该陈旧 ctx 校验 2031-07/2036-07，男性下限正是 **2041-07**，复现项目主所见原文「退休年月 2031-07 早于合法下限 2041-07…不能比较」。
+
+**② warning 被升级为硬阻断：基线 planModel 把「早于原法定下限」与「晚于弹性上限/早于比较窗口」一并作为 error。**
+- 基线 `planModel.validateRetireYM/planErrors/isValidPlan` 只有「合法/非法」二分：`idx < range.min`（早于本身份原法定月）即返回含「不能比较」的硬错误，`startCompare` 过滤后有效方案为 0，弹框阻断。这与项目主 BUG-02-0018「弹性提前低于原法定年龄仅 warning、不阻断开始比较，资格由用户自行确认」的裁定相悖。
+
+**③ 男性反复 load 后「问题消失」的状态污染路径：跨文件方案卡草稿残留 + touched 卡不随 ctx 联动。**
+- 方案卡草稿持久化在 `wx.storage` key `pension_plans_v1`，plan-list `attached` 恢复；基线文件导入新案后**不重置方案卡**，旧文件手选的退休年月（`retireTouched=true`）随草稿残留到新文件场景。
+- `syncUnspecifiedRetire` 只重算 `retireTouched!=true` 的卡；故旧女性文件残留的 2031-07/2036-07 可挂到男性 1973-07 场景；而反复 load / 重进页面时偶尔触发 `syncCtx`（onShow）或 ctx observer 时序，未触碰卡被重算，错误「碰巧消失」——典型不确定时序，非算法自恢复。
+- `e7-my1.txt` 文件值为 2033-07（男 1973-07 的原法定月，本就合法），项目主所见 2036.7 是陈旧方案卡/ctx 残留，非该文件导入结果，亦非产品码存在「63 岁常数」（全仓 grep `+63`/`63*12` 等无产品码命中；2036-07 作为合法输出只见于 male 1974-03、cadre 1979-03 等其他 cohort）。
+
+**④ 与既有提交的关系**：0019 修复 commit `001ce27`（下限=原法定年龄）与 REQ-02-IN-007 文档提交 `2afc81b` 均在链路上且算法正确，未被改写；缺口是 0019 只修了 planModel 的下限取值，**未修「共享区手选后通知页面」的事件链路**，单方案卡/基本页路径（task-105 GUI 覆盖）因 onShow 总会 syncCtx 而不暴露，本场景「文件导入后同页手选性别 + 两张卡」才稳定触发。
 
 ### fix solution description
-（由 developer worker3 制定并实现，硬性要求：）
-1. **法定退休年龄/弹性下限算法必须以官方政策为准**（2024 全国人大常委会延退决定 + 国务院实施办法第一条）：弹性提前退休下限=原法定退休年龄——女工人 50 岁、女干部 55 岁、男 60 岁；延迟后法定退休年龄按现行 retireSchedule.js 口径（女工每 2 个月延 1 个月、女干部每 4 个月延 1 个月）。锚点：birthYM=1981-07 → 女工下限 2031-07、女干部下限 2036-07、男下限 2041-07。
-2. **无论 input file 内为何值，一切校验与计算以界面当前最终选择为准**（落实项目主 2026-11-04 REQ-02-IN-007 口径）：文件值仅作初始回填，方案卡手选的性别身份与退休年月必须逐卡独立生效。
-3. 每个方案卡的合法性校验只使用该卡自身的性别/身份/退休年月，严禁串卡或沿用全局/文件残留值；反复 load 不同文件不得残留上一文件的性别与校验状态。
-4. 超下限提示的阻断/非阻断语义须与项目主 0018 裁定对齐（warning 不阻断「开始比较」），如本场景确有不同口径，先报 Manager 转项目主裁定，不得自行改变阻断语义。
-5. 补 UT：女工人/女干部/男三档下限、两方案卡各自独立性别与退休年月、文件加载后手选覆盖、反复切换不同文件无状态残留；回归 UT-1040 等既有全部用例。
-6. 直接改 dev box 权威仓路径（`C:\Users\Administrator\Desktop\Wechat projects\pension`），不得只改 Linux 副本；commit 前 findstr/门禁自证；spawnSync 数组参数本地 commit，**不 push**。状态置 fixed，不得 closed。
+**已实现（developer worker3，task-110，基线 ab5d631；直接改 dev box 权威仓，本地 commit 不 push；核心算法 retireSchedule.js 零改动，无 63/58/55 新常数）。**
+
+1. `components/shared-data/shared-data.js`：新增 `notifyCtxChange()`，在一切影响共享 ctx 的用户动作后 `triggerEvent('contextchange', {ctx: getContext()})`——`setGender/setFemaleType/onBirth` 三个基本信息动作，以及缴费段/按年录入的增删与起止年、`applyPrefill`（文件回填）、`clearShared`（清空）；需重算警告处同时 `recomputeWarnings()`。
+2. `pages/compare/compare.js` + `compare.wxml`：`<shared-data bind:contextchange="onSharedContextChange">`；新增 `onSharedContextChange` 立即 `setData({ctx})`；`startCompare` 点击瞬间**强制再 `syncCtx()` 并以 `shared.getContext()` 为唯一 ctx**（不依赖事件时序）；文件导入（含部分导入）成功后取界面当前 ctx，`setData` 回调中调 `planList.resetPlansForCtx(freshCtx)` 重建方案卡。
+3. `components/plan-list/plan-list.js`：新增 `resetPlansForCtx(ctx)`（= `PM.initialPlans(ctx)` 全新两卡并持久化），文件导入新案即清掉旧文件手选退休年月与 touched 草稿残留；`attached` 从草稿恢复时若 ctx 已齐，立即对未触碰卡做一次幂等 `syncUnspecifiedRetire` 纠正（补齐 observer 时序缺口）。
+4. `calculator/planModel.js`（warning/error 分级，保持旧字符串签名兼容既有 UT）：新增 `retireIssue(retireYM,ctx,D)` 返回 `{level:'warning'|'error',message}` 或 null——早于**本身份原法定退休月**=`warning`（0018：提示资格、不阻断）；格式非法/上下文不足/晚于弹性上限/早于比较窗口（窗口晚于原法定下限时）=`error`。新增 `planIssues/hardPlanErrors`；`planErrors` 保留全量文案供卡面；`isValidPlan` 改为只被 hardPlanErrors 阻断；`validateRetireYM` 维持旧字符串返回（UT-1042 等零改动通过）。
+5. `components/plan-card/plan-card.js/.wxml/.wxss`：错误与警告分级收集上报（errorchange 带 errors+warnings），卡面新增蓝色 `.plan-warn` 信息行（ℹ，退休下限资格提示），红色 `.plan-err` 仅留给硬错误。
+6. UT：新增 `developer_test/TST-02-UT-1048/bug0024-ctx-residue-check.js`（52 断言，含 shared-data 组件 harness 直证 contextchange 事件与载荷）；更新 `TST-02-UT-1030/plan-model-check.js` 两条旧「下限/窗口硬阻断」断言为 0018 新分级语义（早于原法定下限=warning 放行；nearCtx 下窗口 2026-09 仍为硬错）。
 
 ### fix verification process
-（developer worker3 修复后回填：node 层独立反证、UT 全绿、双门禁结果。随后 tester worker4 独立 GUI 验收——e7-wife4 女干部两卡 2031.7/2036.7 必须放行且无 2041.7 警告；e7-my1 男性反复 load 文件下限恒 2041.7 不漂移；warning 不阻断比较——取证后报项目主亲自手测 MT-9005，PASS 后才转 PASS 关单。）
+**developer worker3 2026-12-02 自测（dev box node 独立取值；tester worker4 独立 GUI 验收 + 项目主手测 MT-9005 后才能转 PASS 关单）：**
+
+**① 修复前复现（基线 ab5d631，temp/repro24.js）**：模拟 shared-data 导入 e7-wife4 后手选女/女干部——组件内 ctx=female/cadre/1981-07 而页面陈旧 ctx=male/worker/1981-07；两卡 2031-07/2036-07 以陈旧 ctx 校验均报男性下限 2041-07；`pension_plans_v1` 草稿可把旧女性卡 2031-07/2036-07 残留到男性 1973-07 场景。
+
+**② 修复后行为验证（temp/verify-fix24.js，39 断言全 PASS）**：三档锚点（女工 2031-07/2034-11/2037-11、女干 2036-07/2039-06/2042-06、男1981-07 2041-07/2044-07/2047-07）、男 1973-07=2035-09（下限 2033-07/上限 2038-09）、男 1976-09=2039-09（63 岁封顶起）、1976-08=2039-07（未封顶）；项目主现场女干部两卡 2031-07（warning 文案锚 2036-07、无 2041-07）与 2036-07（无问题）均 isValidPlan=true，开始比较过滤得 2 方案；女工 2031-06 warning 放行、女干 2043-01 超上限 error 阻断、nearCtx 2026-08 窗口 error 阻断；双卡独立幂等；模拟导入重建/反复 load 三次法定值不漂移（2035-09→2044-07→2035-09）；手选 touched 卡不被覆盖。
+
+**③ 新增专项 UT TST-02-UT-1048：pass=52 fail=0**——含 shared-data 组件 harness：setGender/setFemaleType/onBirth 各触发一次 `contextchange`，载荷 ctx=界面当前 female/cadre/1981-07，以该事件载荷直校 2031-07 得 warning（非男性 2041-07 硬错），端到端坐实事件根因修复。
+
+**④ 全量 developer_test 回归零失败**：temp/run-devtests.js 逐独立进程跑 `developer_test/TST-*/*.js`，**files=51，filePass=51，fileFail=0**（含更新后的 TST-02-UT-1030 plan-model-check 与 TST-02-UT-1042 女性下限 UT，pass/fail=0）；5 个改动 JS 全部 `node --check` 通过。
+
+**⑤ 双门禁**：matrix-gate / bug-gate 复跑报告见 docs/requirement_coverage/ 与 docs/bugs/（本单置 fixed 非终态，矩阵 MT-9005 行按要求保持 FAIL，待 worker4 GUI + 项目主手测）。
+
+**⑥ GUI 验收待 tester worker4 独立执行**（不得引用本回复数字，须独立取值）：e7-wife4 女干部两卡 2031.7/2036.7 蓝色信息提示但可「开始比较」、全文无 2041.7；e7-my1 男性反复 load 下限恒 2033-07（法定 2035-09）不漂移；切换性别后方案卡立即重算无残留。
 
 
 ### architect 官方退休年龄上下限验算（worker2 2026-12-02）
@@ -1261,4 +1291,8 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 
 **修复口径（供 worker3）**：法定退休年月统一走 `Schedule.statutoryRetireYM(keyOf(...),birthYM)`，禁止调用方另写 63/58/55 常数；「上限」若指可选最晚月=stat+36（弹性延迟、协商一致），不得称法定年龄或把 63 套给过渡期 cohort；下限=原法定年龄、warning 不阻断；逐卡独立取性别/身份/退休年月、界面值唯一权威（REQ-02-IN-007）；回归 UT-1037/round1/UT-1042/MT-9005。
 ### bug status
-**bug status**: open（项目主 2026-12-02 13:45 发现并登记，矩阵 MT-9005 已置 FAIL；Manager 完成登记，待派 developer worker3 根因与修复）
+**bug status**: fixed（developer worker3 2026-12-02 task-110 完成根因定位+修复+UT/全量 node 回归；非终态，待 tester worker4 独立 GUI 验收与项目主 MT-9005 手测 PASS 后方可 closed；commit fee5d0b，dev box 本地未 push）
+
+### bug status-history
+- open（项目主 2026-12-02 13:45 发现并登记，矩阵 MT-9005 置 FAIL；Manager 完成登记派 developer worker3）
+- fixed（developer worker3 2026-12-02 task-110，基线 ab5d631；事件链路 + warning 分级 + 导入重置三修，TST-02-UT-1048 pass=52，developer_test 全量 51 文件 fail=0，commit fee5d0b 本地未 push）
