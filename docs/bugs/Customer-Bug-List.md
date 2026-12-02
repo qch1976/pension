@@ -1174,13 +1174,45 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 即 Z 是「全年缴费工资指数」，不应因只缴了 6 个月就把月数因素除进去。
 
 ### root cause analysis
-待 developer 复现定位。初步观察（不锚定实现）：年度/分段录入侧 Z 由「该段月均基数 ÷ C」得到，使用了段内月数 months；REQ-02-IN-008 正确语义下 Z 应基于整年口径（年缴费总额 ÷ (C×12)），月数仅用于金额↔指数的整年换算。
+**developer worker3 2026-12-02 实测定位（基线 ada00e7，node 独立复算，非臆测行号）：**
+根因在年度录入模式的输入模型纯函数 `calculator/inputPageModel.js`（BUG-02-0022 引入），两处把「年内实际缴费月数 months」错除进了 Z 的分母：
+- `yearZFromAnnual(yr)`（旧 147~153 行）：先走 `yearRowMonthly = annualBase ÷ months`，再 `zFromBase(月基数, yearY)` = 月基数 ÷ C，等价于 **Z = annualBase ÷ (months × C)**。2027 年 218088、1–6 月即 218088 ÷ (6×12116) = **3.0**（实测复现）。
+- `yearAnnualFromZ(z, yr)`（旧 156~163 行）：反向年基数 = `baseFromZ(z) × months`，Z=1.5、6 个月时得到 109044（实测），与正方向同样错误地依赖 months。
+
+正确口径（spec 4.5 年值法，引擎 `calculator/pensionEngine.js` buildAnnualIndexLedger 早已如此实现：`zYear = Σ窗口月z ÷ 12 = Xn ÷ (12×C月)`，未缴费月指数计 0、分母仍 12 个月）：
+- **Z = 年缴费总额 ÷ (C_year × 12)**，与 months 无关；
+- 反向 **年缴费总额 = Z × C_year × 12**；
+- months 只决定实缴月基数 = 年缴费总额 ÷ months（`expandYearRows` 三处展开用，影响该段 8% 入账金额），不进 Z。
+即：**引擎台账口径本就正确（本缺陷仅输入页 Z 显示/联动错），BUG-02-0022 的输入模型换算与引擎年值法不一致**。`pages/index/index.wxml:155` 说明文案（「年内未缴费月份指数计0、分母仍计12个月（spec 4.5）」）记载的也是正确口径，代码与文案相悖。
 
 ### fix solution description
-待派工（项目主令：先建任务、置 Pending 不派工）。未来修复方向：年度/分段录入的 Z 计算改为整年对齐——Z = 年缴费总额 ÷ (C × 12)；反向录入 Z 时，年缴费总额 = Z × C × 12（再由实际缴费月数体现为该段金额/月数）。与 REQ-02-IN-008 同源，C=12116，Z 保留 4 位小数。
+**已实现（developer worker3，task-109，基线 ada00e7，本地 commit 未 push）——仅改年度录入转换纯函数与其 UT，引擎/解析/月段展开零改动。**
+
+1. `calculator/inputPageModel.js`：
+   - `yearZFromAnnual(yr, customCYear)`：改为 **Z = annualBase ÷ (denominatorForYear(year) × 12)**（normZ 保留 4 位小数），不再经 annualBase÷months；months 仅做 1~12 合法性校验。
+   - `yearAnnualFromZ(z, yr, customCYear)`：`annual = baseFromZ(z, year) × 12`（Z=0.6 最低档仍经 roundLowestToYuan 取整到元，故整年 12 月回归红线 7270/15750.8/36348 不变）；返回 `monthly = annual ÷ months`（实缴月基数，供 expandYearRows/8% 入账），annual 与 months 无关。
+   - `yearRowMonthly(yr)` 语义不变（年基数÷实际缴费月数＝实缴月基数，仅供展开月段），注释明确「不用于 Z 计算」。
+2. `pages/index/index.js`：onYearRow/onYearRowZ/expandYearRows 三处注释更新为整年口径；行为代码零改动（转换全在 inputPageModel 内）。
+3. `developer_test/TST-02-UT-1047/year-base-z-convert-check.js`：断言改为整年对齐新口径并扩充至 **57 断言**（原 48），新增 BUG-02-0023 专项：2027 年 218088/6月→Z=1.5000（核心验收）、同额 12 月→1.5000、Z=1.5 反向年基数=218088 与月数无关、6 月实缴月基数=36348、6 月录半额→Z=0.6500（未缴月计 0 稀释）、三档非 12 月年行年基数恒=月基数×12、往返一致。
+
+**零回归边界**：`pensionEngine.js`/`planAssembler.js`/三处 `expandYearRows`（pages/index、calculator/inputValidator、services/caseValidator）/月度模式 baseFromZ·zFromBase 均未改；月度模式 Z↔基数联动（BUG-02-0017）一行未动。
 
 ### fix verification process
-未修复，暂无。修复后须以独立 GUI 复算项目主示例（2027、218088、1–6 月 → Z=1.5）及全年 12 月场景回归。
+**developer worker3 2026-12-02 自测（node UT + 引擎端到端台账验证；tester 独立 GUI 验收 + 项目主手测归 MT-9007）：**
+
+**① 修复前实测复现（基线 ada00e7）**：node 直调 inputPageModel——218088/6月→Z=**3**（错）、218088/12月→Z=1.5；反向 Z=1.5/6月→annual=109044（错）。
+
+**② 修复后验收例实测**：218088/6月→Z=**1.5000**；218088/12月→Z=1.5000（月数不影响 Z）；Z=1.5 反向 6 月与 12 月 annual 均=**218088**；6 月实缴月基数=36348、12 月=18174（月数只影响该段金额）。
+
+**③ 引擎端到端勾稽**：构造 2026 全年 baseMonthly=12116 + 2027 年 1–6 月 baseMonthly=36348（=218088÷6）的输入跑 pensionEngine.calculate，annualIndex 台账：2027 行 xAnnual=218088、cPrevAnnual=145392、**zYear=1.5**、paidMonths=6、windowMonths=12——修复后输入页 Z 与引擎年值法完全同源（修复前页面显示 3.0 而引擎台账 1.5，自相矛盾）。
+
+**④ 回归红线 UT 全绿**：TST-02-UT-1040（BUG-02-0014）pass=64 fail=0；TST-02-UT-1041（BUG-02-0017）pass=49 fail=0；TST-02-UT-1047（BUG-02-0022/0023）pass=**57** fail=0（0.6→7270、1.3→15750.8、3.0→36348 三档整年场景不变）。
+
+**⑤ 全量 UT 零回归**：developer_test 全部 45 个 per-TST 独立入口脚本 pass、fail=0；common 套件（run-tests/regression-check/round1-fixes/account-subsidy/CT-1015/1016/1017/wxml-check）全绿；developer_test/utils（engine-assert 743、output-assert 692、interaction-assert 51、yearbase-test 26）全绿。
+
+**⑥ 既有失败与本单无关（已用 git stash 在干净基线 ada00e7 上对照证实为历史既存）**：scripts/verify.js S2「K应缴 期望391 实际357」、developer_test/utils/assert-bug25-26.js 3 条 UI-ei 断言，基线同样 FAIL，非本次改动引入；system_test/common/run-unit-tests.bat 内多条脚本路径为历史改名前旧路径（从 system_test 目录起跑找不到 developer_test/…），以 node 按仓根直跑各入口为准。
+
+**⑦ 双门禁**：matrix-gate PASS（85 行，仅 2 条历史 warning）、bug-gate PASS（本单 fixed 非终态，矩阵 MT-9007 行按要求保持 FAIL）。
 
 ### bug status
-**bug status**: open（2026-11-04 项目主手测发现；修复任务 task-109 已建、闸门 task-107 Block，暂不派工）
+**bug status**: fixed（developer worker3 2026-12-02 task-109 修复 + UT/引擎勾稽自测通过；**未 closed**，待 tester 独立 GUI 验收及项目主 MT-9007 手测后转 PASS/关单）

@@ -127,15 +127,19 @@ function zFromBase(base, yearY, customCYear) {
 
 // ---------------------------------------------------------------------------
 // BUG-02-0022（REQ-02-IN-008）：年度录入模式缴费基数 ↔ Z 值双向转换。
-// 口径与月度模式/方案比较页严格同源：
-//   月基数 = 年缴费基数 annualBase ÷ 年内缴费月数 months；
-//   Z = 月基数 / C_year（C 走 denominatorForYear，当前年 C2026=12116）；
-//   Z → 月基数走 baseFromZ（最低档 Z=0.6 经 roundLowestToYuan 取整到元）；
-//   年缴费基数 = 月基数 × months。
+// BUG-02-0023 修正（与 spec 4.5 / pensionEngine.buildAnnualIndexLedger 年值法同源）：
+//   Z 是「全年缴费工资指数」，按整年 12 个月对齐，年内缴费月数 months 不进 Z 的分母
+//   （未缴费月份指数计 0、分母仍计 12 个月）：
+//     Z = 年缴费基数 annualBase ÷ (C_year × 12)；
+//     反向 年缴费基数 = Z × C_year × 12（与 months 无关）；
+//   实际缴费月数 months 只影响展开后月段：月基数 = annualBase ÷ months（见 expandYearRows）
+//   及该段 8% 入账金额，不影响 Z。
+//   C 走 denominatorForYear（当前年 C2026=12116，2027+ 沿用），Z 保留 4 位小数。
 // 纯函数、不依赖 wx，node 可直接断言。
 // ---------------------------------------------------------------------------
 
-// 年度行月基数（裸值，未取整）；年份/年基数/月数不合法时返回 null。
+// 年度行实缴月基数（裸值，未取整）= 年缴费基数 ÷ 实际缴费月数；仅用于展开月段入账，
+// 不用于 Z 计算（BUG-02-0023：Z 按整年对齐）。年份/年基数/月数不合法时返回 null。
 function yearRowMonthly(yr) {
   var annual = Number(yr.annualBase);
   var months = parseInt(yr.months, 10);
@@ -143,23 +147,29 @@ function yearRowMonthly(yr) {
   return annual / months;
 }
 
-// 年缴费基数 → Z（4 位小数）；不可算时返回 null。
+// 年缴费基数 → Z（4 位小数），按整年 12 个月对齐：Z = annualBase ÷ (C_year × 12)；
+// 年内缴费月数不参与（未缴月指数 0、分母 12，spec 4.5）。不可算时返回 null。
 function yearZFromAnnual(yr, customCYear) {
-  var monthly = yearRowMonthly(yr);
-  if (monthly == null) return null;
+  var annual = Number(yr.annualBase);
+  var months = parseInt(yr.months, 10);
   var yearY = parseInt(yr.year, 10);
-  if (!yearY) return null;
-  return zFromBase(monthly, yearY, customCYear);
+  if (!isFinite(annual) || annual <= 0 || !(months >= 1 && months <= 12) || !yearY) return null;
+  var c = AsmRef.denominatorForYear(yearY, customCYear);
+  if (!(typeof c === 'number' && isFinite(c) && c > 0)) return null;
+  return normZ(annual / (c * 12));
 }
 
-// Z → { monthly, annual }：月基数（按 Z 档位取整规则）+ 年缴费基数；不可算返回 null。
+// Z → { monthly, annual }：annual 为年缴费基数（= Z×C×12，整年对齐，与 months 无关）；
+// monthly 为实缴月基数（= annual ÷ months，供展开月段/8% 入账）。不可算返回 null。
+// 最低档 Z=0.6 的年基数按「取整后月基数×12」口径，保证整年 12 月场景与回归红线一致。
 function yearAnnualFromZ(z, yr, customCYear) {
   var months = parseInt(yr.months, 10);
   var yearY = parseInt(yr.year, 10);
   if (!(months >= 1 && months <= 12) || !yearY) return null;
-  var monthly = baseFromZ(z, yearY, customCYear);
-  if (monthly == null) return null;
-  return { monthly: monthly, annual: monthly * months };
+  var monthlyFull = baseFromZ(z, yearY, customCYear); // 整年口径月基数（最低档取整到元）
+  if (monthlyFull == null) return null;
+  var annual = monthlyFull * 12;                       // 年缴费基数 = Z×C×12
+  return { monthly: annual / months, annual: annual };
 }
 
 // BUG-27：政策静态字段随代码/政策文件发布而变，必须始终取 constants/policyData.js 的最新值，

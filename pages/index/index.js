@@ -290,7 +290,8 @@ Page({
     var cur = (this.data.yearRows || [])[i] || {};
     var next = Object.assign({}, cur);
     next[k] = e.detail.value;
-    // 年缴费基数/月数/年份变化 → Z 即时回算（月基数=年基数÷月数，4位小数；C 随年份走）。
+    // 年缴费基数/月数/年份变化 → Z 即时回算（BUG-02-0023：Z=年基数÷(C×12) 按整年12个月对齐，
+    // 月数不进 Z 分母；未缴月指数计0、分母仍12，spec 4.5；4位小数，C 随年份走）。
     if ((k === 'annualBase' || k === 'months' || k === 'year') && !this._yearZGuard) {
       var z = Model.yearZFromAnnual(next, this.parseCustomCYear(this.data.customCYearText));
       next.zValue = (z == null ? '' : z.toFixed(Model.Z_DECIMALS));
@@ -299,8 +300,9 @@ Page({
     patch['yearRows[' + i + ']'] = next;
     this.setData(patch, this.checkYearBounds);
   },
-  // BUG-02-0022（REQ-02-IN-008）：年度模式改 Z → 年缴费基数即时重算
-  // （与方案比较页同源 baseFromZ；最低档 Z=0.6 取整到元，其余裸值；年基数=月基数×月数）。
+  // BUG-02-0022/0023（REQ-02-IN-008）：年度模式改 Z → 年缴费基数即时重算
+  // （年基数=Z×C×12 按整年对齐，与缴费月数无关；最低档 Z=0.6 取整到元，其余裸值；
+  // 实缴月基数=年基数÷月数，展开月段时用，见 expandYearRows）。
   onYearRowZ: function (e) {
     var i = e.currentTarget.dataset.i;
     var cur = (this.data.yearRows || [])[i] || {};
@@ -321,7 +323,8 @@ Page({
       self.checkYearBounds();
     });
   },
-  // 年度行 -> 月段：年缴费基数 annualBase ÷ 缴费月数 months = 月基数 baseMonthly；
+  // 年度行 -> 月段：年缴费基数 annualBase ÷ 实际缴费月数 months = 实缴月基数 baseMonthly；
+  // BUG-02-0023：月数只影响该段金额（8% 入账），不影响 Z（Z 在输入模型按整年 C×12 对齐）；
   // 月段由该年起始月 startMonth 起连续排 months 个月推导（可跨年，退休截断仍由引擎统一处理）。
   expandYearRows: function (rows) {
     var segs = [];

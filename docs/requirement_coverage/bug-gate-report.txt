@@ -1,6 +1,6 @@
-BUG GATE: PASS  2026-10-28T13:16:21.338Z
-bug table=docs\bugs\Customer-Bug-List.md  matrix=docs\requirement_coverage\phase2-final-coverage-matrix.md  tickets=7
-status tally=closed:7
+BUG GATE: PASS  2026-12-02T03:22:46.040Z
+bug table=docs\bugs\Customer-Bug-List.md  matrix=docs\requirement_coverage\phase2-final-coverage-matrix.md  tickets=20
+status tally=closed:16  cnn:1  fcp:2  fixed:1
 
 WARNINGS (33):
   ! BUG-00-0000: legacy ticket (outside BUG-02) — format not enforced
