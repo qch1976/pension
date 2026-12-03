@@ -1301,8 +1301,9 @@ BUG-02-0022 修复后的「基本计算」页，年/月缴费输入框中 **Z �
 - 原生 mp.screenshot 证据 7 张（真页非白屏/二维码，PNG 279×603）：logs/MT9005-A1-cadre-2031-07-warning-allow.png、A3-worker-2031-06-warning.png、A5-harderror-block.png、B1-male-1973-result.png、E1-cadre-2036-06-warning-allow.png、E2-male-2033-06-warning-allow.png、C1-0018-warning-not-block.png。
 - 结论：修复经 tester 独立 GUI/node 取值全部通过。按收口纪律本单保持 **fixed（不转 closed）**，矩阵 TST-02-MT-9005 行保持 FAIL，待项目主亲自手测 MT-9005 PASS 后由 Manager 改行 PASS 并关单。（环境侧 00:12/00:54 两次 sshd/IDE 阻断已由项目主 01:10 mstsc 恢复，过程证据 EVIDENCE-block-20261203-sshd.md / -ide-missing.md。）
 ### bug status
-**bug status**: fixed（developer worker3 2026-12-02 task-110 完成根因定位+修复+UT/全量 node 回归；非终态，待 tester worker4 独立 GUI 验收与项目主 MT-9005 手测 PASS 后方可 closed；commit b064bc3，dev box 本地未 push）
+**bug status**: closed（developer worker3 2026-12-02 task-110 修复，commit b064bc3；tester worker4 2026-12-03 task-111 独立 GUI 验收全绿，取证 commit 60b0e31，EVIDENCE-MT9005-0024-20261203.md；项目主 2026-12-03 亲自手测 MT-9005 PASS——wife4 女干部两卡 2031-07/2036-07 无 2041.7 可开始比较，e7-my1 男反复 load 不漂移，授权关单；dev box 本地 commit 未 push）
 
 ### bug status-history
 - open（项目主 2026-12-02 13:45 发现并登记，矩阵 MT-9005 置 FAIL；Manager 完成登记派 developer worker3）
 - fixed（developer worker3 2026-12-02 task-110，基线 ab5d631；事件链路 + warning 分级 + 导入重置三修，TST-02-UT-1048 pass=52，developer_test 全量 51 文件 fail=0，commit b064bc3 本地未 push）
+- closed（项目主 2026-12-03 亲自手测 MT-9005 PASS 并授权关单：e7-wife4 女干部两卡选 2031-07/2036-07 全文无男性下限 2041-07、可「开始比较」，e7-my1 男 1973-07 反复交替 load 法定退休年月恒 2035-09 不漂移；tester worker4 task-111 独立 GUI/node 验收全绿，取证 commit 60b0e31，报告 EVIDENCE-MT9005-0024-20261203.md；修复 commit b064bc3；矩阵 MT-9005 行由项目主亲手置 PASS 并保留 BUG-02-0024 列；tester worker4 task-113 复跑双门禁 PASS 后本地 commit 关单，未 push）

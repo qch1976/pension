@@ -67,7 +67,7 @@
 | REQ-02-CAL-000, REQ-02-VAL-004 | 起始月越界校验（项目主手测） | YDL | no | TST-02-MT-9002 | 越界起始月拦截（手测） | （manual，无脚本） | PASS | - |
 | REQ-02-CAL-000 | 基本计算与方案比较一致性（项目主手测） | YDL | no | TST-02-MT-9003 | 基本计算与方案比较结果一致 | （manual，无脚本） | PASS | BUG-02-0012, BUG-02-0013, BUG-02-0014 |
 | REQ-02-CAL-000 | 基本计算与方案比较一致性2（项目主手测） | YDL | no | TST-02-MT-9004 | 基本计算与方案比较结果一致 | （manual，无脚本） | PASS | BUG-02-0015, BUG-02-0016, BUG-02-0017 |
-| REQ-02-CAL-000 | 基本计算与方案比较一致性3（项目主手测）, my wife | YDL | no | TST-02-MT-9005 | 基本计算与方案比较结果一致 | （manual，无脚本） | FAIL | BUG-02-0024 |
+| REQ-02-CAL-000 | 基本计算与方案比较一致性3（项目主手测）, my wife | YDL | no | TST-02-MT-9005 | 基本计算与方案比较结果一致 | （manual，无脚本） | PASS | BUG-02-0024 |
 | REQ-02-CAL-000 | 见 testcase brief | YDL | no | TST-02-MT-9006 | 项目主2026-11-03复测文件退休年月一致 | （manual，无脚本） | PASS | BUG-02-0018 |
 | REQ-02-CAL-000 | my1 缺省起始月展示+数据层（BUG-02-0004） | tester | no | TST-02-GT-4019 | My缺省起始月数据层断言 | system_test/TST-02-GT-4019/gt4019-planstart.js | PASS | - |
 | REQ-02-CAL-000 | wife5 缺省起始月=paidTo+1=2026-01（BUG-02-0004） | tester | no | TST-02-GT-4020 | wife缺省起始月=paidTo+1 | system_test/TST-02-GT-4020/gt4020-planstart-wife.js | PASS | - |
