@@ -118,6 +118,17 @@ Page({
           row.zValue = (zz == null ? '' : zz.toFixed(Model.Z_DECIMALS));
           return row;
         }.bind(this));
+        // REQ-02-IN-006：导入只回填 yearRows；若当前正处于月度模式，立即投影同步 segments，
+        // 否则月度视图会残留旧占位段。年额÷实际月数 k，与 expandYearRows 同源。
+        if ((pd.entryMode || this.data.entryMode) === 'month') {
+          var ccImp = this.parseCustomCYear(this.data.customCYearText);
+          patch.segments = Model.yearRowsToSegments(patch.yearRows).map(function (s) {
+            var zImp = Model.zFromBase(s.baseMonthly, parseInt(s.startYM.slice(0, 4), 10), ccImp);
+            return { type: s.type, startYM: s.startYM, endYM: s.endYM,
+              baseMonthly: String(s.baseMonthly),
+              zValue: (zImp == null ? '' : zImp.toFixed(Model.Z_DECIMALS)) };
+          });
+        }
       }
       ['gender', 'femaleType', 'birthYM', 'workStartYM', 'retireYM', 'hasDeemed',
        'deemedStartYM', 'deemedEndYM', 'accountBalanceManual', 'manualBalanceYM',
@@ -191,9 +202,35 @@ Page({
   onDeemedEnd: function (e) { this.setData({ deemedEndYM: e.detail.value }); },
 
   setEntryMode: function (e) {
-    this.setData({ entryMode: e.currentTarget.dataset.v });
-    if (e.currentTarget.dataset.v === 'year') this.checkYearBounds();
-    else this.checkMonthBounds();
+    var target = e.currentTarget.dataset.v;
+    if (target === this.data.entryMode) return;
+    var patch = { entryMode: target };
+    // REQ-02-IN-006：年↔月双向同源。切换瞬间以“被离开的模式”为权威源投影到另一模式，
+    // 保证两模式同一份数据、来回切换不丢段/不重复累计。
+    if (target === 'month') {
+      // 年 -> 月：年额÷实际缴费月数 k（不连续按 monthsMask 复原）。
+      var ccMonth = this.parseCustomCYear(this.data.customCYearText);
+      patch.segments = Model.yearRowsToSegments(this.data.yearRows).map(function (s) {
+        var zSeg = Model.zFromBase(s.baseMonthly, parseInt(s.startYM.slice(0, 4), 10), ccMonth);
+        return { type: s.type, startYM: s.startYM, endYM: s.endYM,
+          baseMonthly: String(s.baseMonthly),
+          zValue: (zSeg == null ? '' : zSeg.toFixed(Model.Z_DECIMALS)) };
+      });
+    } else {
+      // 月 -> 年：按自然年×身份归并（跨年拆、缺口 mask、混合身份不压平）。
+      var cc = this.parseCustomCYear(this.data.customCYearText);
+      patch.yearRows = Model.segmentsToYearRows(this.data.segments).map(function (yr) {
+        // 同步回算年行 Z（与年度录入同口径，整年 C×12 对齐），保证两模式信息一致。
+        var z = Model.yearZFromAnnual(yr, cc);
+        yr.zValue = (z == null ? '' : z.toFixed(Model.Z_DECIMALS));
+        return yr;
+      });
+      this._yearProj = true;
+    }
+    this.setData(patch, function () {
+      if (target === 'year') this.checkYearBounds(); else this.checkMonthBounds();
+      try { this.saveDraft(); } catch (err) {}
+    }.bind(this));
   },
 
   setSegType: function (e) {
@@ -290,6 +327,12 @@ Page({
     var cur = (this.data.yearRows || [])[i] || {};
     var next = Object.assign({}, cur);
     next[k] = e.detail.value;
+    // REQ-02-IN-006：用户手改年份/起始月/月数后，月→年投影出的 monthsMask 不再可靠，
+    // 清除掩码回到「自起始月连续 months 个月」语义，避免展开与录入不一致。
+    if (k === 'year' || k === 'startMonth' || k === 'months') {
+      delete next.monthsMask;
+      next.mixedYear = false;
+    }
     // 年缴费基数/月数/年份变化 → Z 即时回算（BUG-02-0023：Z=年基数÷(C×12) 按整年12个月对齐，
     // 月数不进 Z 分母；未缴月指数计0、分母仍12，spec 4.5；4位小数，C 随年份走）。
     if ((k === 'annualBase' || k === 'months' || k === 'year') && !this._yearZGuard) {
@@ -323,27 +366,9 @@ Page({
       self.checkYearBounds();
     });
   },
-  // 年度行 -> 月段：年缴费基数 annualBase ÷ 实际缴费月数 months = 实缴月基数 baseMonthly；
-  // BUG-02-0023：月数只影响该段金额（8% 入账），不影响 Z（Z 在输入模型按整年 C×12 对齐）；
-  // 月段由该年起始月 startMonth 起连续排 months 个月推导（可跨年，退休截断仍由引擎统一处理）。
+  // 年度行 -> 月段（REQ-02-IN-006 统一走输入模型纯函数：年额÷实际月数 k、可跨年、掩码复原缺口）。
   expandYearRows: function (rows) {
-    var segs = [];
-    rows.forEach(function (r) {
-      var y = parseInt(r.year, 10);
-      var k = Math.max(1, Math.min(12, parseInt(r.months, 10) || 0));
-      var sm = Math.max(1, Math.min(12, parseInt(r.startMonth, 10) || 1));
-      var annualBase = parseFloat(r.annualBase);
-      if (!y || !k || !isFinite(annualBase) || annualBase <= 0) return;
-      var baseMonthly = annualBase / k; // 年缴费基数均摊到缴费月，指数/8% 入账仍按月基数进引擎
-      var startIdx = y * 12 + (sm - 1);
-      segs.push({
-        type: r.type,
-        startYM: D.toYM(startIdx),
-        endYM: D.toYM(startIdx + k - 1),
-        baseMonthly: baseMonthly
-      });
-    });
-    return segs;
+    return Model.yearRowsToSegments(rows);
   },
 
   onManualBalance: function (e) { this.setData({ accountBalanceManual: e.detail.value }); },
