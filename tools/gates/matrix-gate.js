@@ -115,7 +115,10 @@ function parseInitial(lines) {
     // Canonical: OWNER column. Back-compat: still accept a legacy "test by" col.
     const srcCol = ownerI >= 0 ? row[ownerI] : (testByI >= 0 ? row[testByI] : '');
     const required = new Set(roleFromVal(srcCol));
-    entries.push({ reqs, required });
+    // 作废行判定：REQ ID 列或同行 req brief 列任一标注 OBSOLETE/作废即视为作废 requirement。
+    const briefColI0 = colIndex(t.header, /brief|描述|说明/);
+    const obsolete = /OBSOLETE|作废/i.test((row[reqI] || '') + ' ' + (briefColI0 >= 0 ? row[briefColI0] : ''));
+    entries.push({ reqs, required, obsolete });
   }
   return entries;
 }
@@ -195,6 +198,7 @@ function cmdCheck(specPath, reportPath) {
   const finalM = parseFinal(lines);
   const errors = [], warnings = [];
   const seenTst = new Set();
+  const activeTst = new Set();   // 活跃（非 OBSOLETE）testcase，用于覆盖率口径
   // req -> roles that actually cover it (from final matrix)
   const coverByReq = new Map();
   const addCover = (req, role) => {
@@ -206,11 +210,29 @@ function cmdCheck(specPath, reportPath) {
 
   if (finalM) for (const r of finalM) {
     const loc = r.tst ? `[${r.tst}]` : `(row "${r.reqCell} | ${r.brief}")`;
+
+    // ── OBSOLETE 留痕行（requirement-coverage-matrix SKILL：删除留痕）────────────
+    // 一条被删除的 testcase：内容作废，但保留原文与 testcase ID，删除到已作废
+    // requirement 的映射并留痕。终表以 result=OBSOLETE 标记此行为「留痕」而非
+    // 活跃用例：不要求 testcase ID 外的活跃完整性（owner/scope/regression/result/
+    // script 存在性均豁免）、不产生覆盖角色（addCover）。但 SKILL 红线
+    // 「testcase ID 删除后不重用」仍强制：若该行给出 TST ID，必须登记 seenTst 并
+    // 做唯一性检查，重复/重用照样报错。OBSOLETE 行计入 final rows，但不计入活跃
+    // unique 用例（activeTst）与覆盖完整性。
+    const isObsolete = r.result === 'obsolete';
+    if (isObsolete) {
+      if (r.tst) {
+        if (seenTst.has(r.tst)) errors.push(`${r.tst}: duplicate row (incl. OBSOLETE trace row)`);
+        seenTst.add(r.tst);   // ID 不重用：占用该号段，后续重用即报错
+      }
+      continue;               // 跳过 owner/scope/regression/script/覆盖
+    }
     if (!r.tst) { errors.push(`${loc}: no testcase ID — blanked/placeholder row`); continue; }
     const [, , type, numStr] = r.tstMatch;
     const num = +numStr;
     if (seenTst.has(r.tst)) errors.push(`${r.tst}: duplicate row`);
     seenTst.add(r.tst);
+    activeTst.add(r.tst);
     const ownerLC = (r.owner || '').trim().toLowerCase();
     if (!VALID_OWNERS.has(ownerLC)) errors.push(`${r.tst}: owner missing/invalid ("${r.owner}"), must be developer/tester/both/YDL/null`);
     else if (ownerLC !== 'both' && ownerLC !== 'null') {
@@ -274,9 +296,10 @@ function cmdCheck(specPath, reportPath) {
   // Coverage completeness against the architect initial matrix only.
   let requiredCount = 0;
   if (initial) {
-    for (const { reqs, required } of initial) {
+    for (const { reqs, required, obsolete } of initial) {
       for (const req of reqs) {
         if (!required.size) continue;
+        if (obsolete) continue;   // 作废 requirement：REQ 索引保留原文+ID，但不再要求 testcase 覆盖
         requiredCount++;
         const got = coverByReq.get(req) || new Set();
         for (const role of required)
@@ -292,7 +315,7 @@ function cmdCheck(specPath, reportPath) {
   const report = [
     `MATRIX GATE: ${pass ? 'PASS' : 'FAIL'}  ${new Date().toISOString()}`,
     `spec (baseline)=${specPath}`,
-    `REQ index=${reqIndex.size}  final rows=${finalM ? finalM.length : 0}  unique TST=${seenTst.size}` +
+    `REQ index=${reqIndex.size}  final rows=${finalM ? finalM.length : 0}  unique TST=${seenTst.size}  active(unique)=${activeTst.size}` +
       (initial ? `  REQ requiring cases=${requiredCount}` : '  initial matrix=absent'),
   ];
   if (errors.length) { report.push('', `ERRORS (${errors.length}):`); errors.forEach((e) => report.push('  ✗ ' + e)); }
