@@ -5,6 +5,10 @@
 //  - 本模块只构造/校验引擎输入，不复制任何养老金计发计算路径（REQ-01-NFR-002）。
 'use strict';
 
+// REQ-02-IN-006 task-117：年行展开统一委托 inputPageModel（支持 monthsMask 缺口复原、跨年），
+// 保证共享组件（比较页）与基本页引擎输入同源；inputPageModel 不反向依赖本模块，无循环依赖。
+var Model = require('./inputPageModel.js');
+
 var SHARED_CUTOFF_YM = '2026-08'; // 共享历史数据截止月；2026-09 起为方案差异化窗口
 
 function round1(n) { return Math.round(n * 10) / 10; }
@@ -16,25 +20,10 @@ function indexDenomOfYear(P, yearY) {
   return P.indexDenominatorMonthly[keys[keys.length - 1]];
 }
 
-// 年度行 -> 月段（与 Phase-0 index.expandYearRows 同逻辑）
+// 年度行 -> 月段（REQ-02-IN-006：与 inputPageModel.yearRowsToSegments 同源，
+// 支持 monthsMask 缺口/不连续复原；旧无掩码行仍自 startMonth 连续 k 月、可跨年）。
 function expandYearRows(D, rows) {
-  var segs = [];
-  rows.forEach(function (r) {
-    var y = parseInt(r.year, 10);
-    var k = Math.max(1, Math.min(12, parseInt(r.months, 10) || 0));
-    var sm = Math.max(1, Math.min(12, parseInt(r.startMonth, 10) || 1));
-    var annualBase = parseFloat(r.annualBase);
-    if (!y || !k || !isFinite(annualBase) || annualBase <= 0) return;
-    var baseMonthly = annualBase / k;
-    var startIdx = y * 12 + (sm - 1);
-    segs.push({
-      type: r.type,
-      startYM: D.toYM(startIdx),
-      endYM: D.toYM(startIdx + k - 1),
-      baseMonthly: baseMonthly
-    });
-  });
-  return segs;
+  return Model.yearRowsToSegments(rows);
 }
 
 function validateYearRows(rows) {

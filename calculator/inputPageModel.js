@@ -356,6 +356,36 @@ function segmentsToYearRows(segments) {
   return rows;
 }
 
+// REQ-02-IN-006 task-117：年↔月切换投影的唯一出口（pages/index 与 components/shared-data 同源共用）。
+// 以「被离开模式」当前值为权威源投影到目标模式，两页行为一致、双向幂等（见 spec §10.3a (4)(9)）。
+// opts.withZ=true 时（基本页，月段/年行带 Z 值编辑）同步回算 zValue；
+// shared-data 年视图无 Z 编辑，传 false 只投影数据本身。
+function entryModeSwitchPatch(data, target, opts) {
+  opts = opts || {};
+  var patch = { entryMode: target };
+  if (target === 'month') {
+    patch.segments = yearRowsToSegments(data.yearRows || []).map(function (s) {
+      var seg = { type: s.type, startYM: s.startYM, endYM: s.endYM, baseMonthly: String(s.baseMonthly) };
+      if (opts.withZ) {
+        var cc = opts.parseCustomCYear ? opts.parseCustomCYear(data.customCYearText) : (opts.customCYear || {});
+        var zSeg = zFromBase(s.baseMonthly, parseInt(s.startYM.slice(0, 4), 10), cc);
+        seg.zValue = (zSeg == null ? '' : zSeg.toFixed(Z_DECIMALS));
+      }
+      return seg;
+    });
+  } else {
+    patch.yearRows = segmentsToYearRows(data.segments || []).map(function (yr) {
+      if (opts.withZ) {
+        var cc2 = opts.parseCustomCYear ? opts.parseCustomCYear(data.customCYearText) : (opts.customCYear || {});
+        var zYr = yearZFromAnnual(yr, cc2);
+        yr.zValue = (zYr == null ? '' : zYr.toFixed(Z_DECIMALS));
+      }
+      return yr;
+    });
+  }
+  return patch;
+}
+
 module.exports = {
   buildInitialData: buildInitialData,
   buildResetData: buildResetData,
@@ -372,6 +402,7 @@ module.exports = {
   yearRowToSegments: yearRowToSegments,
   yearRowsToSegments: yearRowsToSegments,
   segmentsToYearRows: segmentsToYearRows,
+  entryModeSwitchPatch: entryModeSwitchPatch,
   maskFromMonths: maskFromMonths,
   monthsFromMask: monthsFromMask,
   maskCount: maskCount

@@ -118,16 +118,16 @@ Page({
           row.zValue = (zz == null ? '' : zz.toFixed(Model.Z_DECIMALS));
           return row;
         }.bind(this));
-        // REQ-02-IN-006：导入只回填 yearRows；若当前正处于月度模式，立即投影同步 segments，
-        // 否则月度视图会残留旧占位段。年额÷实际月数 k，与 expandYearRows 同源。
+        // REQ-02-IN-006/task-117：导入只回填 yearRows；若当前正处于月度模式，立即投影同步 segments，
+        // 否则月度视图会残留旧占位段。统一走 entryModeSwitchPatch（与 setEntryMode 同源）。
         if ((pd.entryMode || this.data.entryMode) === 'month') {
-          var ccImp = this.parseCustomCYear(this.data.customCYearText);
-          patch.segments = Model.yearRowsToSegments(patch.yearRows).map(function (s) {
-            var zImp = Model.zFromBase(s.baseMonthly, parseInt(s.startYM.slice(0, 4), 10), ccImp);
-            return { type: s.type, startYM: s.startYM, endYM: s.endYM,
-              baseMonthly: String(s.baseMonthly),
-              zValue: (zImp == null ? '' : zImp.toFixed(Model.Z_DECIMALS)) };
-          });
+          var projImp = Model.entryModeSwitchPatch(
+            { yearRows: patch.yearRows, customCYearText: this.data.customCYearText },
+            'month',
+            { withZ: true, parseCustomCYear: this.parseCustomCYear.bind(this) }
+          );
+          patch.segments = projImp.segments;
+          delete patch.entryMode;
         }
       }
       ['gender', 'femaleType', 'birthYM', 'workStartYM', 'retireYM', 'hasDeemed',
@@ -204,29 +204,12 @@ Page({
   setEntryMode: function (e) {
     var target = e.currentTarget.dataset.v;
     if (target === this.data.entryMode) return;
-    var patch = { entryMode: target };
-    // REQ-02-IN-006：年↔月双向同源。切换瞬间以“被离开的模式”为权威源投影到另一模式，
-    // 保证两模式同一份数据、来回切换不丢段/不重复累计。
-    if (target === 'month') {
-      // 年 -> 月：年额÷实际缴费月数 k（不连续按 monthsMask 复原）。
-      var ccMonth = this.parseCustomCYear(this.data.customCYearText);
-      patch.segments = Model.yearRowsToSegments(this.data.yearRows).map(function (s) {
-        var zSeg = Model.zFromBase(s.baseMonthly, parseInt(s.startYM.slice(0, 4), 10), ccMonth);
-        return { type: s.type, startYM: s.startYM, endYM: s.endYM,
-          baseMonthly: String(s.baseMonthly),
-          zValue: (zSeg == null ? '' : zSeg.toFixed(Model.Z_DECIMALS)) };
-      });
-    } else {
-      // 月 -> 年：按自然年×身份归并（跨年拆、缺口 mask、混合身份不压平）。
-      var cc = this.parseCustomCYear(this.data.customCYearText);
-      patch.yearRows = Model.segmentsToYearRows(this.data.segments).map(function (yr) {
-        // 同步回算年行 Z（与年度录入同口径，整年 C×12 对齐），保证两模式信息一致。
-        var z = Model.yearZFromAnnual(yr, cc);
-        yr.zValue = (z == null ? '' : z.toFixed(Model.Z_DECIMALS));
-        return yr;
-      });
-      this._yearProj = true;
-    }
+    // REQ-02-IN-006/task-117：年↔月双向同源，统一走 inputPageModel.entryModeSwitchPatch
+    // （pages/index 与 components/shared-data 唯一同源出口，见 spec §10.3a (9)）。
+    var patch = Model.entryModeSwitchPatch(this.data, target, {
+      withZ: true,
+      parseCustomCYear: this.parseCustomCYear.bind(this)
+    });
     this.setData(patch, function () {
       if (target === 'year') this.checkYearBounds(); else this.checkMonthBounds();
       try { this.saveDraft(); } catch (err) {}

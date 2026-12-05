@@ -60,8 +60,19 @@ Component({
     onDeemedEnd: function (e) { this.setData({ deemedEndYM: e.detail.value }); },
 
     // ---- ③ 缴费记录：模式/月段/年度 ----
+    // REQ-02-IN-006 task-117（spec §10.3a (9)）：比较页复用本组件，切模式必须与基本页
+    // pages/index 同源双向投影（inputPageModel.entryModeSwitchPatch 为唯一出口）。
     setEntryMode: function (e) {
-      this.setData({ entryMode: e.currentTarget.dataset.v }, this.recomputeWarnings);
+      var target = e.currentTarget.dataset.v;
+      if (target === this.data.entryMode) return;
+      var self = this;
+      var patch = Model.entryModeSwitchPatch(this.data, target, { withZ: false });
+      this.setData(patch, function () {
+        self.recomputeWarnings();
+        // 历史末月可能随投影恢复的段变化，通知页面重刷 ctx/方案卡缺省起始月。
+        self.notifyCtxChange();
+        try { self.saveDraft(); } catch (err) {}
+      });
     },
     setSegType: function (e) {
       var i = e.currentTarget.dataset.i;
@@ -114,7 +125,18 @@ Component({
     },
     onYearRow: function (e) {
       var i = e.currentTarget.dataset.i, k = e.currentTarget.dataset.k;
-      this.setData({ ['yearRows[' + i + '].' + k]: e.detail.value }, this.notifyCtxChange);
+      // REQ-02-IN-006 task-117：与基本页一致，用完整行对象整体替换（不依赖路径 setData 合并语义）；
+      // 手改年份/起始月/月数后月→年投影的 monthsMask 不再可靠，清掩码回到连续语义。
+      var cur = (this.data.yearRows || [])[i] || {};
+      var next = Object.assign({}, cur);
+      next[k] = e.detail.value;
+      if (k === 'year' || k === 'startMonth' || k === 'months') {
+        delete next.monthsMask;
+        next.mixedYear = false;
+      }
+      var patch = {};
+      patch['yearRows[' + i + ']'] = next;
+      this.setData(patch, this.notifyCtxChange);
     },
 
     // ---- ④ 账户 / 31号文 ----
@@ -212,7 +234,27 @@ Component({
       // 共享区不承载方案级 retire/future 利率差异项，剔除
       delete patch.retireYM;
       var self = this;
-      this.setData(patch, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
+      // REQ-02-IN-006 task-117：文件导入后按导入的 entryMode 做同源投影，
+      // 确保月度模式不残留旧占位段（与 pages/index.applyImportResult 同口径）。
+      var modeAfter = patch.entryMode || this.data.entryMode || 'year';
+      var postPatch = null;
+      if (modeAfter === 'month') {
+        var yrSrc = patch.yearRows || this.data.yearRows;
+        if (patch.yearRows || this.data.entryMode !== 'month') {
+          postPatch = Model.entryModeSwitchPatch(
+            { yearRows: yrSrc }, 'month', { withZ: false });
+          delete postPatch.entryMode;
+        }
+      } else if (patch.segments && !patch.yearRows) {
+        // 文件给的是月段而当前处于年度模式：反向归并出年行，避免年视图空白。
+        postPatch = Model.entryModeSwitchPatch(
+          { segments: patch.segments }, 'year', { withZ: false });
+        delete postPatch.entryMode;
+      }
+      this.setData(patch, function () {
+        if (postPatch) self.setData(postPatch, function () { self.recomputeWarnings(); self.notifyCtxChange(); });
+        else { self.recomputeWarnings(); self.notifyCtxChange(); }
+      });
       try { this.saveDraft(); } catch (e) {}
     },
 
