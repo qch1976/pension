@@ -1,0 +1,306 @@
+{
+  "at": "2026-12-06T17:51:01.033Z",
+  "testcase": "TST-02-GT-4033",
+  "requirement": "REQ-02-IN-006",
+  "mode": "independent-gui",
+  "baseline": "80714a2",
+  "port": 40215,
+  "fixture": "e7-my1.txt",
+  "afterImport": {
+    "fileName": "e7-my1.txt",
+    "mode": "year",
+    "years": 27,
+    "segs": 28
+  },
+  "A_switch": {
+    "route": "pages/index/index",
+    "mode": "month",
+    "years": 27,
+    "segs": 27
+  },
+  "C": {
+    "drift": null,
+    "segs": 27
+  },
+  "F_future": {
+    "startYM": "2026-09",
+    "endYM": "2033-06",
+    "type": "flexible",
+    "baseMonthly": "15750.800000000001",
+    "zValue": "1.3"
+  },
+  "F_basic": {
+    "ok": true,
+    "P": 14715.77,
+    "J": [
+      8126.27,
+      5667.88,
+      921.62
+    ]
+  },
+  "G_compare": {
+    "landed": true,
+    "n": 2,
+    "P": 14715.77,
+    "J": [
+      8126.27,
+      5667.88,
+      921.62
+    ]
+  },
+  "finishedAt": "2026-12-06T17:52:36.476Z",
+  "checks": [
+    {
+      "id": "G4033-A0",
+      "title": "导入 e7-my1.txt 年视图 27 行",
+      "pass": true,
+      "actual": "mode=year years=27",
+      "expected": "year/27"
+    },
+    {
+      "id": "G4033-A1",
+      "title": "真实切月度：entryMode=month 且 segments 非空",
+      "pass": true,
+      "actual": "{\"route\":\"pages/index/index\",\"mode\":\"month\",\"years\":27,\"segs\":27}",
+      "expected": "index/month/segs>0"
+    },
+    {
+      "id": "G4033-A2",
+      "title": "2000(k2 start11) 月基数=6142÷2=3071（非÷12）",
+      "pass": true,
+      "actual": "n=1 seg={\"type\":\"enterprise\",\"startYM\":\"2000-11\",\"endYM\":\"2000-12\",\"baseMonthly\":\"3071\",\"zValue\":\"2.6747\"}",
+      "expected": "1段/3071"
+    },
+    {
+      "id": "G4033-A3",
+      "title": "2000 段起止 2000-11~2000-12 同年内",
+      "pass": true,
+      "actual": "2000-11~2000-12",
+      "expected": "2000-11~2000-12"
+    },
+    {
+      "id": "G4033-A4",
+      "title": "2001(k12) 月基数=41328÷12=3444 全年段",
+      "pass": true,
+      "actual": "seg={\"type\":\"enterprise\",\"startYM\":\"2001-01\",\"endYM\":\"2001-12\",\"baseMonthly\":\"3444\",\"zValue\":\"2.6280\"}",
+      "expected": "2001-01~2001-12/3444"
+    },
+    {
+      "id": "G4033-A5",
+      "title": "2026(k8) 月基数=287562÷8=35945.25（非÷12）",
+      "pass": true,
+      "actual": "n=1 seg={\"type\":\"enterprise\",\"startYM\":\"2026-01\",\"endYM\":\"2026-08\",\"baseMonthly\":\"35945.25\",\"zValue\":\"2.9668\"}",
+      "expected": "1段/35945.25"
+    },
+    {
+      "id": "G4033-A6",
+      "title": "2026 段 2026-01~2026-08（仅8月）",
+      "pass": true,
+      "actual": "2026-01~2026-08",
+      "expected": "2026-01~2026-08"
+    },
+    {
+      "id": "G4033-A7",
+      "title": "夹具历史段身份全部 enterprise",
+      "pass": true,
+      "actual": "types=[\"enterprise\"]",
+      "expected": "all enterprise"
+    },
+    {
+      "id": "G4033-B0",
+      "title": "切回年度 entryMode=year 行数=27",
+      "pass": true,
+      "actual": "{\"route\":\"pages/index/index\",\"mode\":\"year\",\"years\":27,\"segs\":27}",
+      "expected": "year/27"
+    },
+    {
+      "id": "G4033-B1",
+      "title": "2000 归并 startMonth=11/months=2/annualBase=6142（缺口年 k<12）",
+      "pass": true,
+      "actual": "{\"year\":\"2000\",\"startMonth\":\"11\",\"months\":\"2\",\"annualBase\":\"6142\",\"type\":\"enterprise\",\"zValue\":\"0.4458\",\"monthsMask\":\"000000000011\",\"mixedYear\":false}",
+      "expected": "11/2/6142"
+    },
+    {
+      "id": "G4033-B2",
+      "title": "2000 monthsMask=位11,12=1（110000000000）",
+      "pass": true,
+      "actual": "mask=000000000011",
+      "expected": "000000000011"
+    },
+    {
+      "id": "G4033-B3",
+      "title": "2026 归并 startMonth=1/months=8/annualBase=287562",
+      "pass": true,
+      "actual": "{\"year\":\"2026\",\"startMonth\":\"1\",\"months\":\"8\",\"annualBase\":\"287562\",\"type\":\"enterprise\",\"zValue\":\"1.9778\",\"monthsMask\":\"111111110000\",\"mixedYear\":false}",
+      "expected": "1/8/287562"
+    },
+    {
+      "id": "G4033-B4",
+      "title": "2026 monthsMask=位1..8=1（111111110000）",
+      "pass": true,
+      "actual": "mask=111111110000",
+      "expected": "111111110000"
+    },
+    {
+      "id": "G4033-B5",
+      "title": "2001 k12 全年行 mask 全1/annualBase=41328",
+      "pass": true,
+      "actual": "{\"year\":\"2001\",\"startMonth\":\"1\",\"months\":\"12\",\"annualBase\":\"41328\",\"type\":\"enterprise\",\"zValue\":\"2.6280\",\"monthsMask\":\"111111111111\",\"mixedYear\":false}",
+      "expected": "12/全1/41328"
+    },
+    {
+      "id": "G4033-B6",
+      "title": "逐行勾稽 年额=Σ(月基数×月数)（月→年无损）",
+      "pass": true,
+      "actual": "all 27 rows match",
+      "expected": "Δ=0"
+    },
+    {
+      "id": "G4033-C0",
+      "title": "年↔月来回3轮 行/段/基数/掩码完全稳定（不丢不重）",
+      "pass": true,
+      "actual": "stable 3 rounds",
+      "expected": "stable"
+    },
+    {
+      "id": "G4033-C1",
+      "title": "幂等后段数保持 27（2000/2026 各1段+25个全年段=27）",
+      "pass": true,
+      "actual": "segs=27",
+      "expected": "27"
+    },
+    {
+      "id": "G4033-D0",
+      "title": "构造2月段（跨年+同年不连续）",
+      "pass": true,
+      "actual": "{\"mode\":\"month\",\"n\":2}",
+      "expected": "month/2"
+    },
+    {
+      "id": "G4033-D1",
+      "title": "跨年段拆到2025：2月×1000=2000 startMonth=11 mask 位11,12",
+      "pass": true,
+      "actual": "{\"year\":\"2025\",\"startMonth\":\"11\",\"months\":\"2\",\"annualBase\":\"2000\",\"type\":\"enterprise\",\"zValue\":\"0.0140\",\"monthsMask\":\"000000000011\",\"mixedYear\":false}",
+      "expected": "2000/11/2/...011"
+    },
+    {
+      "id": "G4033-D2",
+      "title": "2026 合并不连续两段：mask 位1,2,5,6 k=4 年额6000（缺口k<12）",
+      "pass": true,
+      "actual": "{\"year\":\"2026\",\"startMonth\":\"1\",\"months\":\"4\",\"annualBase\":\"6000\",\"type\":\"enterprise\",\"zValue\":\"0.0413\",\"monthsMask\":\"110011000000\",\"mixedYear\":false}",
+      "expected": "6000/1/4/110011000000"
+    },
+    {
+      "id": "G4033-D3",
+      "title": "年→月 mask 精确复原：2025{11,12}、2026{1,2,5,6}(3~4缺口)；单行年额÷k 年均（规格口径）",
+      "pass": true,
+      "actual": "{\"y2025\":{\"11\":1000,\"12\":1000},\"y2026\":{\"1\":1500,\"2\":1500,\"5\":1500,\"6\":1500}}",
+      "expected": "masks exact; base avg 1000/1500"
+    },
+    {
+      "id": "G4033-E0",
+      "title": "同年混合身份拆两行（不压平）",
+      "pass": true,
+      "actual": "rows=[\"enterprise\",\"flexible\"]",
+      "expected": "enterprise+flexible 2行"
+    },
+    {
+      "id": "G4033-E1",
+      "title": "两行 mixedYear=true；年额 企18000/灵30000；k=6+6=12",
+      "pass": true,
+      "actual": "ent={\"year\":\"2026\",\"startMonth\":\"1\",\"months\":\"6\",\"annualBase\":\"18000\",\"type\":\"enterprise\",\"zValue\":\"0.1238\",\"monthsMask\":\"111111000000\",\"mixedYear\":true} flex={\"year\":\"2026\",\"startMonth\":\"7\",\"months\":\"6\",\"annualBase\":\"30000\",\"type\":\"flexible\",\"zValue\":\"0.2063\",\"monthsMask\":\"000000111111\",\"mixedYear\":true}",
+      "expected": "mixed/18000/30000/k6+6"
+    },
+    {
+      "id": "G4033-E2",
+      "title": "混合身份切回月度无损（两段 3000/5000 各6月）",
+      "pass": true,
+      "actual": "[\"enterprise|2026-01|2026-06|3000\",\"flexible|2026-07|2026-12|5000\"]",
+      "expected": "2 segs preserved"
+    },
+    {
+      "id": "G4033-F0",
+      "title": "F 段准备：切月度后历史段就位",
+      "pass": true,
+      "actual": "{\"route\":\"pages/index/index\",\"mode\":\"month\",\"years\":27,\"segs\":27}",
+      "expected": "month/27"
+    },
+    {
+      "id": "G4033-F1",
+      "title": "未来段 2026-09~2033-06 flexible Z=1.3 → 月基数 15750.8（onSegZ 存裸值1.3）",
+      "pass": true,
+      "actual": "{\"startYM\":\"2026-09\",\"endYM\":\"2033-06\",\"type\":\"flexible\",\"baseMonthly\":\"15750.800000000001\",\"zValue\":\"1.3\"}",
+      "expected": "2026-09~/15750.8/z=1.3"
+    },
+    {
+      "id": "G4033-F2",
+      "title": "基本结果页 ready",
+      "pass": true,
+      "actual": "path=pages/result/result",
+      "expected": "pages/result/result"
+    },
+    {
+      "id": "G4033-F3",
+      "title": "月度路径 P月=14715.77",
+      "pass": true,
+      "actual": "P=14715.77",
+      "expected": "14715.77"
+    },
+    {
+      "id": "G4033-F4",
+      "title": "三分项 8126.27/5667.88/921.62",
+      "pass": true,
+      "actual": "[8126.27,5667.88,921.62]",
+      "expected": "8126.27/5667.88/921.62"
+    },
+    {
+      "id": "G4033-G0",
+      "title": "比较页 shared-data 导入后年视图27行",
+      "pass": true,
+      "actual": "{\"route\":\"pages/compare/compare\",\"mode\":\"year\",\"years\":27,\"segs\":1}",
+      "expected": "compare/year/27"
+    },
+    {
+      "id": "G4033-G1",
+      "title": "比较页切月度生效（task-117 双向投影）segments=27",
+      "pass": true,
+      "actual": "{\"mode\":\"month\",\"segs\":27}",
+      "expected": "month/27"
+    },
+    {
+      "id": "G4033-G2",
+      "title": "比较页月段与基本页同源（3071/35945.25）",
+      "pass": true,
+      "actual": "{\"b2000\":3071,\"b2026\":35945.25,\"n\":27}",
+      "expected": "3071/35945.25/27"
+    },
+    {
+      "id": "G4033-G3",
+      "title": "比较结果页 ready 且2列",
+      "pass": true,
+      "actual": "landed=true n=2",
+      "expected": "2"
+    },
+    {
+      "id": "G4033-G4",
+      "title": "比较页 Z1.3 P月=14715.77",
+      "pass": true,
+      "actual": "P=14715.77",
+      "expected": "14715.77"
+    },
+    {
+      "id": "G4033-G5",
+      "title": "两页 P月 Δ=0",
+      "pass": true,
+      "actual": "basic=14715.77 compare=14715.77 Δ=0",
+      "expected": "Δ<0.01"
+    },
+    {
+      "id": "G4033-G6",
+      "title": "两页三分项 Δ=0（8126.27/5667.88/921.62）",
+      "pass": true,
+      "actual": "basic=[8126.27,5667.88,921.62] compare=[8126.27,5667.88,921.62]",
+      "expected": "Δ=0"
+    }
+  ]
+}
