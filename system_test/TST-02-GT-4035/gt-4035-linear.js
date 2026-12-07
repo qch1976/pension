@@ -180,9 +180,36 @@ process.on('uncaughtException', e => tr('EXC ' + (e && e.message)));
       if (s && s.onDoc31Transfer) s.onDoc31Transfer({ detail: { value: '2000-11' } }); return true; });
     await sleep(400);
     await evSure(() => { getCurrentPages().slice(-1)[0].syncCtx(); return true; });
-    await sleep(900);
-    await L.patchPlanCard(mp, 0, { retireYM: '2033-07', z: '1.3', segType: 'flexible', windowStartYM: '' });
-    await L.patchPlanCard(mp, 1, { retireYM: '2033-07', z: '0.6', segType: 'flexible', windowStartYM: '' });
+    // task-118：等 plan-list 的 ctx observer 异步联动落定（未手改卡→男性法定月 2035-09），
+    // 落定后再 patch 手选退休月，避免 patch 先于 observer fire 被覆盖（旧脚本竞态根因）。
+    let ctxSettled = false;
+    for (let k = 0; k < 8; k++) {
+      ctxSettled = await evSure(() => {
+        const pl = getCurrentPages().slice(-1)[0].selectComponent('#planList');
+        const ps = (pl && pl.data && pl.data.plans) || [];
+        return ps.length === 2 && ps.every(p => p.retireYM === '2035-09');
+      }).catch(() => false);
+      if (ctxSettled) break;
+      await sleep(300);
+    }
+    tr('ctx observer settled=' + ctxSettled);
+    // task-118：手选退休月必须显式 retireTouched:true，否则会被 ctx observer 拉回 2035-09。
+    await L.patchPlanCard(mp, 0, { retireYM: '2033-07', retireTouched: true, z: '1.3', segType: 'flexible', windowStartYM: '' });
+    await L.patchPlanCard(mp, 1, { retireYM: '2033-07', retireTouched: true, z: '0.6', segType: 'flexible', windowStartYM: '' });
+    // 回读校验：两张卡退休月已锁定 2033-07 且 retireTouched=true（轮询到稳定再 startCompare）。
+    let locked = false, lockSnap = null;
+    for (let k = 0; k < 8; k++) {
+      lockSnap = await evSure(() => {
+        const pl = getCurrentPages().slice(-1)[0].selectComponent('#planList');
+        return ((pl && pl.data && pl.data.plans) || []).map(p => ({ r: p.retireYM, t: !!p.retireTouched, z: p.z }));
+      }).catch(() => null);
+      locked = Array.isArray(lockSnap) && lockSnap.length === 2 &&
+        lockSnap.every(p => p.r === '2033-07' && p.t === true);
+      if (locked) break;
+      await sleep(300);
+    }
+    tr('plan retire locked=' + locked + ' snap=' + JSON.stringify(lockSnap));
+    if (!locked) { throw new Error('RETIRE_NOT_LOCKED ' + JSON.stringify(lockSnap)); }
     const res = await L.compareStartAndWait(mp);
     const cmpCols = await evSure(() => { const v = ((getCurrentPages().slice(-1)[0].data || {}).view || {});
       return (v.columns || []).map(c => ({ P: c.pMonthly, jBasic: c.jBasic, jAccount: c.jAccount, jTransit: c.jTransit })); });

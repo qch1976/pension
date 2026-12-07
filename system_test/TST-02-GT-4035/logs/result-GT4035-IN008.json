@@ -1,10 +1,10 @@
 {
-  "at": "2026-11-04T02:59:05.527Z",
+  "at": "2026-12-07T04:17:33.120Z",
   "testcase": "TST-02-GT-4035",
   "requirement": "REQ-02-IN-008",
   "caseId": "BUG-02-0022",
   "mode": "linear-ordered",
-  "baseline": "unknown",
+  "baseline": "task118-r3",
   "port": 40215,
   "params": {
     "fixture": "e7-my1.txt",
@@ -109,7 +109,7 @@
       921.62
     ]
   },
-  "finishedAt": "2026-11-04T03:00:52.336Z",
+  "finishedAt": "2026-12-07T04:19:25.975Z",
   "checks": [
     {
       "id": "IN008-Y1",
