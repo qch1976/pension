@@ -1,67 +1,8 @@
-MATRIX GATE: FAIL  2026-12-06T18:00:42.942Z
-spec (baseline)=docs\specifications\specification-phase2.md
-REQ index=42  final rows=0  unique TST=0  active(unique)=0  REQ requiring cases=41
+MATRIX GATE: PASS  2026-12-06T19:13:31.279Z
+spec (baseline)=docs\requirement_coverage\phase2-final-coverage-matrix.md
+REQ index=0  final rows=85  unique TST=85  active(unique)=84  initial matrix=absent
 
-ERRORS (62):
-  ✗ testcase coverage matrix table not found
-  ✗ REQ-02-SCOPE-000: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-000: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-001: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-001: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-002: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-SCOPE-003: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-003: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-004: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-SCOPE-004: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-FMT-000: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-FMT-001: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-STORE-000: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-STORE-001: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-STORE-002: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-STORE-003: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-STORE-004: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-STORE-004: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-000: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-IN-001: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-001: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-002: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-002: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-003: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-003: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-IN-004: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-IN-005: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-IN-006: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-IN-008: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-VAL-000: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-000: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-001: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-001: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-002: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-002: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-003: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-003: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-004: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-004: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-005: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-005: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-VAL-006: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-OUT-000: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-OUT-000: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-OUT-001: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-OUT-001: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-OUT-002: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-OUT-003: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-OUT-004: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-NFR-000: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-000: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-001: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-001: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-002: requires tester testcase (initial owner=tester) but none covers it
-  ✗ REQ-02-NFR-003: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-NFR-004: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-004: requires tester testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-NFR-005: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-CAL-000: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-CAL-001: requires developer testcase (initial owner=developer) but none covers it
-  ✗ REQ-02-CAL-002: requires developer testcase (initial owner=developer+tester) but none covers it
-  ✗ REQ-02-CAL-002: requires tester testcase (initial owner=developer+tester) but none covers it
+WARNINGS (3):
+  ! TST-02-UT-1015: script path folder "TST-02-CT-1015" does not match testcase ID "TST-02-UT-1015" (historical one-script-multi-testcase; must be same-named folder or common/utils/customer_testcases for new cases)
+  ! TST-02-UT-1016: script path folder "TST-02-CT-1016" does not match testcase ID "TST-02-UT-1016" (historical one-script-multi-testcase; must be same-named folder or common/utils/customer_testcases for new cases)
+  ! architect initial matrix not present (closed phase-1) — coverage-completeness skipped; integrity checks only
