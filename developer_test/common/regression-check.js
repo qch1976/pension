@@ -180,7 +180,9 @@ var r1 = Engine.calculate(S1), r2 = Engine.calculate(S2), r3 = Engine.calculate(
 // BUG-012：预估利率界面标注（静态）+ 引擎 warning
 (function () {
   var wxml = fs.readFileSync(path.join(ROOT, 'pages', 'result', 'result.wxml'), 'utf8');
-  var ui = /待官方核实/.test(wxml);
+  var uiSrc012 = fs.existsSync(path.join(ROOT, 'constants', 'uiStrings.js'))
+    ? fs.readFileSync(path.join(ROOT, 'constants', 'uiStrings.js'), 'utf8') : '';
+  var ui = /待官方核实/.test(wxml + '\n' + uiSrc012); // UI 归集：合并外置常量源
   var engWarn = r3.meta.warnings.some(function (w) { return /预估|待官方|沿用/.test(w); });
   rec('R-BUG-012', 'BUG-012', '预估利率界面角标+引擎warning(NFR-04)', ui && engWarn,
     'UI=' + ui + ' engine=' + engWarn, '两者均有');
@@ -210,8 +212,11 @@ var r1 = Engine.calculate(S1), r2 = Engine.calculate(S2), r3 = Engine.calculate(
 // GAP-02：结果页含当年利息/年末余额列
 (function () {
   var wxml = fs.readFileSync(path.join(ROOT, 'pages', 'result', 'result.wxml'), 'utf8');
+  var uiSrc = fs.existsSync(path.join(ROOT, 'constants', 'uiStrings.js'))
+    ? fs.readFileSync(path.join(ROOT, 'constants', 'uiStrings.js'), 'utf8') : '';
+  var rui = wxml + '\n' + uiSrc; // UI 归集：合并 WXML 与外置常量源校验文案存在性
   rec('R-GAP-02', 'GAP-02', '结果页含当年利息+年末余额+利率来源(FR-11)',
-    /当年利息/.test(wxml) && /年末本息余额|年末余额/.test(wxml) && /rateSource/.test(wxml), '静态检查', '三者均在');
+    /当年利息/.test(rui) && /年末本息余额|年末余额/.test(rui) && /rateSource/.test(wxml), '静态检查', '三者均在');
 })();
 
 // BUG-013：总额=分项展示值之和（S1/S2/S3）
@@ -244,8 +249,8 @@ var r1 = Engine.calculate(S1), r2 = Engine.calculate(S2), r3 = Engine.calculate(
 // BUG-016：Z实/N应缴 官方角标
 (function () {
   var wxml = fs.readFileSync(path.join(ROOT, 'pages', 'result', 'result.wxml'), 'utf8');
-  var zLine = wxml.split('\n').filter(function (l) { return /Z实指数/.test(l); })[0] || '';
-  var nLine = wxml.split('\n').filter(function (l) { return /N应缴/.test(l); })[0] || '';
+  var zLine = wxml.split('\n').filter(function (l) { return /lblZReal|Z实指数/.test(l); })[0] || '';
+  var nLine = wxml.split('\n').filter(function (l) { return /lblNShould|N应缴/.test(l); })[0] || '';
   rec('R-BUG-016', 'BUG-016', 'Z实指数/N应缴 使用tag-official',
     /tag-official/.test(zLine) && /tag-official/.test(nLine),
     'Z行' + (/tag-official/.test(zLine) ? '✓' : '✗') + ' N行' + (/tag-official/.test(nLine) ? '✓' : '✗'), '均官方角标');
@@ -260,7 +265,8 @@ var r1 = Engine.calculate(S1), r2 = Engine.calculate(S2), r3 = Engine.calculate(
   rec('R-GAP-03', 'GAP-03', '年度录入模式(FR-05)', /年度模式|addYearRow|entryMode/.test(iwxml) && /addYearRow|expandYearRows/.test(ijs), '静态', '存在');
   rec('R-GAP-04', 'GAP-04', '基数60%-300%越界黄字提示(E-05)', /collectBoundWarnings|越界|核定区间/.test(ijs) && /越界|核定/.test(iwxml), '静态', '存在');
   rec('R-GAP-05', 'GAP-05', '复制上一段/批量填充(FR-04)', /copyLastSegment/.test(ijs) && /复制上一段/.test(iwxml), '静态', '存在');
-  rec('R-GAP-06', 'GAP-06', '明细导出CSV(FR-11)', /exportCsv/.test(rjs) && /CSV/.test(rwxml), '静态', '存在');
+  var ruiStrings = fs.existsSync(path.join(ROOT, 'constants', 'uiStrings.js')) ? fs.readFileSync(path.join(ROOT, 'constants', 'uiStrings.js'), 'utf8') : '';
+  rec('R-GAP-06', 'GAP-06', '明细导出CSV(FR-11)', /exportCsv/.test(rjs) && /exportCsv/.test(rwxml) && /CSV/.test(rwxml + '\n' + ruiStrings), '静态', '存在');
 })();
 
 // ============================================================================

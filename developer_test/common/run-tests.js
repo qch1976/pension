@@ -416,6 +416,10 @@ throws('TC-F-013', '固定利率>24%阻断(spec7.2)', 'P1', 'AUTO',
 (function () {
   var fs = require('fs');
   var wxml = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'result', 'result.wxml'), 'utf8');
+  // UI 字符串归集：界面文案可在 WXML 内联或经 t. 绑定外置到 constants/uiStrings.js。
+  // 静态存在性栠验对「WXML + 外置常量源」合并视图进行（绑定关系见 result.js data.t）。
+  var uiSrc = (function(){try{return fs.readFileSync(path.join(__dirname,'..','..','constants','uiStrings.js'),'utf8');}catch(e){return '';}})();
+  var rui = wxml + '\n' + uiSrc;
   // mustache 配对
   var lines = wxml.split('\n'), bad = [];
   lines.forEach(function (ln, i) {
@@ -436,11 +440,11 @@ throws('TC-F-013', '固定利率>24%阻断(spec7.2)', 'P1', 'AUTO',
     'BUG: 引擎ref="P-02"/"P-04"，policyRefs键为P02/P04，result.js REFS[f.ref] 全 undefined，点击标签无弹窗');
   // 逐月明细列完整性 FR-11
   ['年月', '身份', '基数', 'C年', '月指数', '8%入账'].forEach(function (h) {
-    ok('TC-U-003/' + h, '逐月明细表含列：' + h + '(FR-11)', 'P1', 'WALK', wxml.indexOf(h) >= 0, h, '存在');
+    ok('TC-U-003/' + h, '逐月明细表含列：' + h + '(FR-11)', 'P1', 'WALK', rui.indexOf(h) >= 0, h, '存在');
   });
   ['当年利息', '年末', '余额'].forEach(function (h) {
     rec('TC-U-004/' + h, '逐月明细表含利息/年末本息余额列(FR-11)', 'P1', 'WALK',
-      wxml.indexOf(h) >= 0, (wxml.indexOf(h) >= 0 ? '存在' : '缺失：' + h), '存在',
+      rui.indexOf(h) >= 0, (rui.indexOf(h) >= 0 ? '存在' : '缺失：' + h), '存在',
       h === '当年利息' ? 'BUG: 月表仅6列，account.yearly 已有利息/余额数据但未渲染' : '（按年分组可接受补充展示）');
   });
   // 免责声明 FR-15
@@ -462,7 +466,7 @@ throws('TC-F-013', '固定利率>24%阻断(spec7.2)', 'P1', 'AUTO',
     hasCopyOrBatch ? '已实现“复制上一段（起止顺延12个月，基数沿用）”+ 全口径60%/100%/300%批量填充' : '仅支持手工分段+全口径快捷填充', '复制上月/批量/导入至少一项', '便捷录入缺失（长年限录入成本高）');
   // FR-11 逐月明细导出
   rec('TC-U-011', '逐月明细支持导出CSV/图片(FR-11 P0)', 'P2', 'WALK',
-    /导出|export/.test(wxml), /导出/.test(wxml) ? '有导出入口' : '无导出入口', '支持导出', '未实现导出入口（数据已在monthlyDetails中，二期成本低）');
+    /exportCsv/.test(wxml) && /CSV/.test(rui), /exportCsv/.test(wxml) ? '有导出入口' : '无导出入口', '支持导出', '未实现导出入口（数据已在monthlyDetails中，二期成本低）');
   // 年度录入模式 FR-05
   // 真实功能判定：WXML 存在年度录入控件（视同缴费月数字样不算）
   var hasYearMode = /年度模式|年度录入|年缴\s*月数|monthsInYear/.test(idxWxml);
@@ -630,8 +634,9 @@ throws('TC-X-001', '计发基数年度无内置数据时报错', 'P1', 'AUTO',
     '利率明细展示来源角标，2016前/2025预估利率标“待官方核实”',
     '缺陷: official 模式 2000-2015 静默套用2.62%且结果页无“工程假设”提示，违背信息分级要求（用户可能误读为官方口径）');
   // Z实指数 应用官方角标而非假设角标
+  // UI 归集后行标签为 t.lblZReal（常量值“Z实指数”在 uiStrings）：按绑定键名或内联中文双路径识别该行。
   var wxml = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'result', 'result.wxml'), 'utf8');
-  var zRow = wxml.split('\n').filter(function (l) { return /Z实指数/.test(l); })[0] || '';
+  var zRow = wxml.split('\n').filter(function (l) { return /lblZReal|Z实指数/.test(l); })[0] || '';
   rec('TC-P-006', 'Z实指数/N应缴 使用官方角标(P-02官方公式)', 'P2', 'WALK',
     /tag-official/.test(zRow), (zRow.match(/tag-\w+/) || [''])[0], 'tag-official',
     'BUG(Minor): Z实指数行误用 tag-assume 橙色假设角标，Z实指数 为21号文官方公式');

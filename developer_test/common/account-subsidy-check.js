@@ -235,11 +235,15 @@ function seg(t, a, b, x) { return { type: t, startYM: a, endYM: b, baseMonthly: 
   var resultWxml = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'result', 'result.wxml'), 'utf8');
   // 批次3 #12a：R储 说明文案移至 result.js 的 buildRStoreVm（WXML 只绑定 vm.rStore.explain）
   var resultJsSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'result', 'result.js'), 'utf8');
+  // UI 字符串归集：界面文案可能外置于 constants/uiStrings.js，存在性校验对三源合并视图进行。
+  var resultUiSrc = fs.existsSync(path.join(__dirname, '..', '..', 'constants', 'uiStrings.js'))
+    ? fs.readFileSync(path.join(__dirname, '..', '..', 'constants', 'uiStrings.js'), 'utf8') : '';
+  var resultTextAll = resultWxml + '\n' + resultJsSrc + '\n' + resultUiSrc;
   check('AC-RC-01c', '结果页 R储 标注官方「个人账户累计储存额」（21号文，文案JS侧）',
-    /个人账户累计储存额/.test(resultJsSrc) && /21号文/.test(resultJsSrc) &&
+    /个人账户累计储存额/.test(resultTextAll) && /21号文/.test(resultTextAll) &&
     /vm\.rStore\.explain/.test(resultWxml), true, true);
   check('AC-RC-01d', '结果页 R补 标注 Z补贴 与31号文',
-    /Z补贴/.test(resultWxml) && /31号/.test(resultWxml), true, true);
+    /Z补贴/.test(resultTextAll) && /31号/.test(resultTextAll), true, true);
   var indexWxml = fs.readFileSync(path.join(__dirname, '..', '..', 'pages', 'index', 'index.wxml'), 'utf8');
   // 批次1 文案定稿后：不再出现“用户口径符号”字样，改核官方名称与 Z补贴 通俗说明均在页
   check('AC-RC-01e', '输入页说明 R储=官方个人账户累计储存额、R补=Z补贴',

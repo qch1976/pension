@@ -7,10 +7,14 @@
 //  - R储 说明改写为 buildRStoreVm（明确本金起算月=锚定月次月；数字与引擎汇总一致）；
 //  - 删除挂在 R补 下重复的“本金/利息”行（WXML 已删，rPrincipalText/rInterestText 旧键不再使用）；
 //  - Z实指数年度明细账：引擎 result.annualIndex -> vmAnnual（只格式化不另算）。
+// UI 字符串归集试点：界面文案统一来自 constants/uiStrings.js（含变量经 ui-format.format 拼好）；
+// 本页仍保留的中文字面量仅限 CSV 导出表头/取值（导出数据，非界面）与代码注释。
 var app = getApp();
 var REFS = require('../../constants/policyRefs.js');
 var D = require('../../calculator/dateUtil.js');
 var reportShare = require('../../services/reportShare.js');
+var T = require('../../constants/uiStrings.js');
+var format = require('../../constants/ui-format.js');
 
 // ---------------------------------------------------------------------------
 // #12a R储 政策说明视图
@@ -20,7 +24,7 @@ var reportShare = require('../../services/reportShare.js');
 //  - 静态锚定（manual=true 无滚动）：R储 即录入余额，不单列本金/利息。
 //  - 历史重建（manual=false，node 交叉验证路径，UI 不可达）：本金/利息自最早缴费月起算。
 // ---------------------------------------------------------------------------
-function rFmt(n) { return n == null ? '—' : String(Math.round(n * 100) / 100); }
+function rFmt(n) { return n == null ? T.common.dash : String(Math.round(n * 100) / 100); }
 function buildRStoreVm(result) {
   var it = result.intermediates;
   var acct = result.account || {};
@@ -55,20 +59,19 @@ function buildRStoreVm(result) {
     vm.toYM = D.toYM(toIdx);
     vm.months = months;
     vm.ratePct = first.rate != null ? (first.rate * 100).toFixed(2) : '';
-    vm.explain = 'R储 对应官方「个人账户累计储存额」（京劳社养发〔2007〕21号文）。本结果以您录入的真实余额 ' +
-      vm.anchor + ' 元（' + vm.anchorYM + ' 末）为起点，不再拆分其中历史本金与利息、也不重复计算；其后 ' +
-      vm.fromYM + '~' + vm.toYM + '（' + months + '个月）按月滚动：新增本金（月基数×8%）' + rFmt(it.R储本金) +
-      ' 元 + 记账利息（年利率 ' + vm.ratePct + '% 折月复利，工程口径【预估】）' + rFmt(it.R储利息) + ' 元。故 R储 = ' +
-      vm.anchor + ' + ' + rFmt(it.R储本金) + ' + ' + rFmt(it.R储利息) + ' = ' + rFmt(it.R储) + ' 元。';
+    vm.explain = format(T.resultTpl.rStoreFuture, {
+      anchor: vm.anchor, anchorYM: vm.anchorYM, fromYM: vm.fromYM, toYM: vm.toYM,
+      months: months, principal: rFmt(it.R储本金), ratePct: vm.ratePct,
+      interest: rFmt(it.R储利息), total: rFmt(it.R储)
+    });
   } else if (acct.manual) {
     vm.kind = 'static';
-    vm.explain = 'R储 对应官方「个人账户累计储存额」（京劳社养发〔2007〕21号文）。本次直接采用您录入的账户余额 ' +
-      rFmt(it.R储) + ' 元，未做未来段滚动，故不再单列本金与利息。';
+    vm.explain = format(T.resultTpl.rStoreStatic, { total: rFmt(it.R储) });
   } else {
     vm.kind = 'reconstruct';
-    vm.explain = 'R储 对应官方「个人账户累计储存额」（京劳社养发〔2007〕21号文）。本结果由缴费明细按历史记账利率重建：' +
-      '累计本金 ' + rFmt(it.R储本金) + ' 元 + 记账利息 ' + rFmt(it.R储利息) + ' 元 = ' + rFmt(it.R储) +
-      ' 元（自最早缴费月起算，node 交叉验证路径）。';
+    vm.explain = format(T.resultTpl.rStoreReconstruct, {
+      principal: rFmt(it.R储本金), interest: rFmt(it.R储利息), total: rFmt(it.R储)
+    });
   }
   return vm;
 }
@@ -79,29 +82,26 @@ function buildRStoreVm(result) {
 function buildNShouldNote(result) {
   var it = result.intermediates;
   var inp = result.inputs || {};
-  var head = 'N应缴=' + it.N应缴 + '（' + it.K应缴月 + '个月）：Z实指数分母口径（29号文第16条，窗口 ' +
-    inp.windowStartYM + '~' + inp.windowEndYM + '，含断缴月）。';
+  var head = format(T.resultTpl.nShouldHead, {
+    n: it.N应缴, months: it.K应缴月, start: inp.windowStartYM, end: inp.windowEndYM
+  });
   if (inp.doc31Eligible) {
-    return head + '31号文人员自企业批准参保月 ' + inp.windowStartYM + ' 起。';
+    return head + format(T.resultTpl.nShouldTail31, { start: inp.windowStartYM });
   }
-  return head + '普通参保人员自参加工作月 ' + inp.windowStartYM + ' 起（窗口起点=max(1992-10, 参加工作月)）。';
+  return head + format(T.resultTpl.nShouldTailNormal, { start: inp.windowStartYM });
 }
 
 // Bug24 O-2：边界年动态串，如“2003年4个月、2031年6个月”（取 partialYear 行）。
 function buildPartialYearsText(result) {
   var parts = (result.annualIndex || []).filter(function (a) { return a.partialYear; })
-    .map(function (a) { return a.year + '年' + a.windowMonths + '个月'; });
-  return parts.length ? parts.join('、') : '各窗口年均为整年12个月';
+    .map(function (a) { return format(T.resultTpl.partialYearItem, { year: a.year, months: a.windowMonths }); });
+  return parts.length ? parts.join('、') : T.resultTpl.partialFullYear;
 }
 
 // Bug24 O-2：年表卡头说明，边界年/窗口年行数动态，12116 为制度值保留。
 function buildAnnualHeadNote(result) {
   var yearCount = (result.annualIndex || []).filter(function (a) { return a.windowMonths > 0; }).length;
-  return '逐年列出实际缴费工资 Xn、上一年本市职工月平均工资折算的年分母 C(n−1) 及缴费工资指数 Z年。' +
-    'Z年 = Xn ÷ C年 = 当年各月（已按300%封顶）缴费指数之和 ÷ 12；窗口外月份为0，故' +
-    '非整年（' + buildPartialYearsText(result) + '）按全年12个月分母折算为年值，各窗口年（共 ' + yearCount +
-    ' 个）Z年可直接相加。无缴费年指数为0；分母缺失（1992~1995口径缺口）显示“—”，可在首页「缺口年度C年手工录入」补录。' +
-    '2026年 C=12116 元/月（官方全口径值），2027年起沿用 12116 为工程假设【待官方核实】。';
+  return format(T.resultTpl.annualHead, { partial: buildPartialYearsText(result), count: yearCount });
 }
 
 // Bug24 O-3：勾稽脚注全动态。
@@ -112,9 +112,9 @@ function buildLedgerReconcileNote(result) {
     if (a.zYear != null && a.windowMonths > 0) { sumZ += a.zYear; yearCount++; }
   });
   sumZ = Math.round(sumZ * 10000) / 10000;
-  return '勾稽（官方字面口径）：Z年=Σ月z/12=Xn/C年（C年=12×C月）；Σ(' + yearCount +
-    '个窗口年 Xn/Cn−1) ÷ N应缴(' + it.N应缴 + ') = Z实指数；本案 ' + sumZ + '÷' +
-    it.N应缴 + '=' + it.Z实指数 + '。';
+  return format(T.resultTpl.ledger, {
+    count: yearCount, nShould: it.N应缴, sumZ: sumZ, zReal: it.Z实指数
+  });
 }
 
 // Bug24 O-4：封顶脚注按本案 monthlyDetails.zCapped 聚合（无封顶月→明说）。
@@ -128,17 +128,17 @@ function buildCapNote(result) {
       byYear[d.ym.slice(0, 4)] = (byYear[d.ym.slice(0, 4)] || 0) + 1;
     }
   });
-  var head = '封顶口径：月指数已按缴费基数300%上限在月指数层封顶 z月=min(3, B月/C月)，' +
-    '依据《北京市基本养老保险规定》（政府令183号）第十二条及国办发〔2019〕13号第三条；' +
-    '“月指数封顶”为与基数上限对齐的工程口径（官方未逐字写指数封顶），封顶前原值见逐月明细。';
+  var head = T.resultTpl.capHead;
   if (!cappedMonths.length) {
-    return head + '本案无触发月层封顶的月份；Z实指数封顶前后均为 ' + it.Z实指数 + '。';
+    return head + format(T.resultTpl.capNone, { zReal: it.Z实指数 });
   }
   var sumRaw = 0;
   result.monthlyDetails.forEach(function (d) { sumRaw += d.zRaw || d.z || 0; });
   var preZ = Math.round((sumRaw / it.K应缴月) * 10000) / 10000;
-  var yearText = Object.keys(byYear).sort().map(function (y) { return y + '年' + byYear[y] + '个月'; }).join('、');
-  return head + '本案 ' + yearText + ' 被封顶；Z实指数 封顶前 ' + preZ + ' → 封顶后 ' + it.Z实指数 + '。';
+  var yearText = Object.keys(byYear).sort().map(function (y) {
+    return format(T.resultTpl.capYearItem, { year: y, months: byYear[y] });
+  }).join('、');
+  return head + format(T.resultTpl.capSome, { yearText: yearText, preZ: preZ, zReal: it.Z实指数 });
 }
 
 // #13 年度明细账视图：只做格式化，不另算。
@@ -146,11 +146,11 @@ function buildAnnualVm(rows) {
   return (rows || []).map(function (r) {
     var sourceText;
     switch (r.denomSource) {
-      case 'official': sourceText = '官方'; break;
-      case 'assumed': sourceText = '预估'; break;
-      case 'custom': sourceText = '手录'; break;
-      case 'missing': sourceText = '缺分母'; break;
-      case 'mixed': sourceText = '混合'; break;
+      case 'official': sourceText = T.resultEnum.srcOfficial; break;
+      case 'assumed': sourceText = T.resultEnum.srcAssumed; break;
+      case 'custom': sourceText = T.resultEnum.srcCustom; break;
+      case 'missing': sourceText = T.resultEnum.srcMissing; break;
+      case 'mixed': sourceText = T.resultEnum.srcMixed; break;
       default: sourceText = r.denomSource;
     }
     return {
@@ -158,8 +158,8 @@ function buildAnnualVm(rows) {
       paidMonths: r.paidMonths,
       windowMonths: r.windowMonths,
       xText: r.xAnnual.toFixed(2),
-      cText: r.cPrevAnnual == null ? '—' : r.cPrevAnnual.toFixed(2),
-      zYearText: r.zYear == null ? '—' : r.zYear.toFixed(4),
+      cText: r.cPrevAnnual == null ? T.common.dash : r.cPrevAnnual.toFixed(2),
+      zYearText: r.zYear == null ? T.common.dash : r.zYear.toFixed(4),
       partial: !!r.partialYear, // 边界年标记（数据审计/CSV用；Bug21起页面不再显示“月均”）
       capped: false, // BUG-18：在 onLoad 中按 monthlyDetails.zCapped 精确打标
       source: r.denomSource,
@@ -174,7 +174,11 @@ function buildSubsidyVm(result) {
   var subsidy = result.intermediates.R补 || 0;
   var claimed = result.inputs && result.inputs.doc31Eligible;
   var tiers = (info.tiers || []).map(function (t) {
-    return { ratePct: (t.rate * 100) + '%', months: t.months, sumCWage: t.sumCWage, bracket: t.bracket };
+    var ratePct = (t.rate * 100) + '%';
+    return {
+      ratePct: ratePct, months: t.months, sumCWage: t.sumCWage, bracket: t.bracket,
+      rowText: format(T.result.tierRow, { rate: ratePct, months: t.months, sum: t.sumCWage, bracket: t.bracket })
+    };
   });
   var vm = {
     claimed: !!claimed,
@@ -189,25 +193,32 @@ function buildSubsidyVm(result) {
     missingYears: (info.missingYears || []).join('、'),
     statusText: '',
     detailText: '',
-    notIncludedNote: 'Z补贴 为虚拟计发额度，只用于 J账户=(R储+R补)÷M，不计入个人账户实际储存额、继承额与账户冲抵（31号文第二条(三)）。',
+    notIncludedNote: T.resultTpl.notIncludedNote,
     showFormula: false
   };
   if (!claimed) {
-    vm.statusText = '不适用（非京劳社养发〔2007〕31号第一条人员），R补=0，J账户=R储÷M';
+    vm.statusText = T.resultTpl.subsidyNotClaimed;
   } else if (info.applicable) {
-    vm.statusText = '适用，已计入 J账户：J账户=（R储 ' + result.intermediates.R储 + ' + R补 ' + subsidy + '）÷ M(' + result.intermediates.M + ')';
-    vm.detailText = '未建账模拟期间 ' + vm.periodText + ' 共 ' + vm.monthCount + ' 个月' +
-      (vm.excludedMonths ? '（已扣除一次性补贴年限 ' + vm.excludedMonths + ' 个月）' : '') +
-      '，分档模拟额合计 ' + vm.bracketSum + ' 元 × 参保后Z实指数 ' + vm.zReal + ' = ' + subsidy + ' 元';
+    vm.statusText = format(T.resultTpl.subsidyStatus, {
+      rStore: result.intermediates.R储, subsidy: subsidy, m: result.intermediates.M
+    });
+    var excluded = vm.excludedMonths
+      ? format(T.resultTpl.subsidyExcludedPart, { months: vm.excludedMonths }) : '';
+    vm.detailText = format(T.resultTpl.subsidyDetail, {
+      period: vm.periodText, monthCount: vm.monthCount, excluded: excluded,
+      bracketSum: vm.bracketSum, zReal: vm.zReal, subsidy: subsidy
+    });
     vm.showFormula = true;
   } else {
-    vm.statusText = '已申报31号文人员身份，但本次 R补=0：' + (info.ineligibleReason || info.warning || info.reason || '不满足计发条件');
+    vm.statusText = format(T.resultTpl.subsidyZero, {
+      reason: (info.ineligibleReason || info.warning || info.reason || T.resultTpl.subsidyFallbackReason)
+    });
   }
   return vm;
 }
 
 function yearsText(v) {
-  if (v == null) return '—';
+  if (v == null) return T.common.dash;
   var y = Math.floor(v);
   var m = Math.round((v - y) * 12);
   return y + '年' + m + '个月（' + v.toFixed(4) + '年）';
@@ -218,6 +229,7 @@ Page({
     ready: false,
     pageLoading: true, // BUG-16：onLoad→首帧渲染完成前显示连续遮罩，就绪后同帧关闭
     r: null,
+    t: Object.assign({ common: T.common }, T.result), // 结果页静态文案（含 common），供 WXML {{ t.xxx }}
     vm: null,          // 纯 ASCII 键视图模型（pension / intermediates / yearsText / 文案）
     vmYearly: [],      // 个人账户按年表视图（rateText 等中文字面量在 JS 侧预置）
     vmAnnual: [],      // #13 Z实指数年度明细账视图
@@ -228,7 +240,7 @@ Page({
     totalDisplay: 0,
     showIneligible: false,
     reportBusy: false,
-    ui: { collapse: '收起 ▲', expand: '展开 ▼' } // 模板内三元文案外置，保证 {{}} 内无中文
+    ui: { collapse: T.result.collapse, expand: T.result.expand } // 模板内三元文案外置，保证 {{}} 内无中文
   },
 
   onLoad: function () {
@@ -236,11 +248,21 @@ Page({
     if (!result) {
       // BUG-16：异常路径必须先关遮罩，避免遮罩卡死
       this.setData({ pageLoading: false });
-      wx.showToast({ title: '未找到测算结果，请返回重新测算', icon: 'none' });
+      wx.showToast({ title: T.toast.notFound, icon: 'none' });
       return;
     }
     var it = result.intermediates;
     var pn = result.pension;
+
+    // 延退对照表：延迟/提前方向文案在 JS 侧预置（offsetWord 为 ASCII 键）
+    var sched = result.meta.retireSchedule;
+    var chosenText = null;
+    if (sched) {
+      sched.offsetWord = sched.chosenOffsetMonths >= 0 ? T.resultEnum.delay : T.resultEnum.advance;
+      var n = sched.chosenOffsetMonths === 0 ? 0
+        : (sched.chosenOffsetMonths > 0 ? sched.chosenOffsetMonths : -sched.chosenOffsetMonths);
+      chosenText = format(T.resultTpl.scheduleChosenText, { ym: sched.chosenYM, word: sched.offsetWord, n: n });
+    }
 
     var vm = {
       pension: {
@@ -277,27 +299,34 @@ Page({
         annualHead: buildAnnualHeadNote(result),
         ledgerReconcile: buildLedgerReconcileNote(result),
         cap: buildCapNote(result),
-        nRealDeemed: 'N实同=' + it.N实同 + '：基础养老金计发年限（实缴' + it.actualPaidMonths + '月+认定视同' + it.deemedMonths + '月），与N应缴是两个并存口径。',
+        nRealDeemed: format(T.resultTpl.nRealDeemed, {
+          n: it.N实同, paid: it.actualPaidMonths, deemed: it.deemedMonths
+        }),
         // O-6：baseYear/C平/退休年均绑当前案
-        cPing: 'C平=' + it.C平 + '：按' + (result.inputs.baseYear) + '年度计发口径，当事人' +
-          (result.inputs.retireYM.slice(0, 4)) + '年退休，实际计发基数以官方公布为准。',
-        rBu: 'R补=Z补贴为虚拟计发额，不计入账户实际余额（31号文第二条(三)）。',
+        cPing: format(T.resultTpl.cPing, {
+          v: it.C平, baseYear: result.inputs.baseYear,
+          retireYear: result.inputs.retireYM.slice(0, 4)
+        }),
+        rBu: T.resultTpl.rBu,
         // O-7：按身份分支（31号文人员 vs 无视同普通/新人）
         gTongZero: result.inputs.doc31Eligible
-          ? 'G同=0：无1992-09（含）以前连续工龄；认定的视同月均为1992-10后连续工龄，按31号文进G实/R补。'
-          : 'G同=0：无视同缴费年限（N同=0）。',
-        n98: 'N实98=' + it.N实98 + '：1992-10~1998-06连续工龄（含视同/实际缴费，31号口径），进G实。'
+          ? T.resultTpl.gTongZero31 : T.resultTpl.gTongZeroNormal,
+        n98: format(T.resultTpl.n98, { n: it.N实98 })
       },
-      eligibleText: result.meta.eligible
-        ? '符合按月领取条件（具体以经办核定为准）'
-        : '⚠ 不满足按月领取最低年限条件，以下仅为数学测算值'
+      eligibleText: result.meta.eligible ? T.resultTpl.eligibleYes : T.resultTpl.eligibleNo,
+      // WXML 直接绑定的预计算整串（避免在 {{}} 内做含中文的拼接）
+      metaLine: format(T.resultTpl.metaMonthsLine, {
+        paid: it.actualPaidMonths, deemed: it.deemedMonths,
+        total: result.meta.totalMonths, min: result.meta.minRequiredMonths
+      }),
+      chosenText: chosenText,
+      labelCPing: 'C平（' + result.inputs.baseYear + '年度计发基数）',
+      totalNote: format(T.resultTpl.totalNote, {
+        basic: pn.J基础, account: pn.J账户, transitional: pn.J过渡,
+        gTong: it.G同, gReal: it.G实
+      }),
+      footerNote: format(T.resultTpl.footerNote, { version: result.meta.policyDataVersion })
     };
-
-    // 延退对照表：延迟/提前方向文案在 JS 侧预置（offsetWord 为 ASCII 键）
-    var sched = result.meta.retireSchedule;
-    if (sched) {
-      sched.offsetWord = sched.chosenOffsetMonths >= 0 ? '延迟' : '提前';
-    }
 
     // 账户按年数据：利息/年末余额/利率及来源（FR-11 / BUG-012 / GAP-02）
     var accountByYear = {};
@@ -306,13 +335,13 @@ Page({
         year: a.year,
         interest: a.interest,
         endBalance: a.endBalance,
-        rateText: a.rate == null ? '不计息' : a.rate,
+        rateText: a.rate == null ? T.resultEnum.noInterest : a.rate,
         rateSource: a.rateSource
       };
       accountByYear[a.year] = {
         interest: a.interest,
         endBalance: a.endBalance,
-        rateText: a.rate == null ? '不计息' : (a.rate * 100).toFixed(2) + '%',
+        rateText: a.rate == null ? T.resultEnum.noInterest : (a.rate * 100).toFixed(2) + '%',
         rateSource: a.rateSource
       };
       return view;
@@ -336,14 +365,15 @@ Page({
       if (!groupMap[y]) groupMap[y] = { year: y, items: [], principalSum: 0 };
       groupMap[y].items.push({
         ym: d.ym,
-        typeText: d.type === 'enterprise' ? '单位' : (d.type === 'flexible' ? '灵活' : '断缴'),
+        typeText: d.type === 'enterprise' ? T.resultEnum.typeEnterprise
+          : (d.type === 'flexible' ? T.resultEnum.typeFlexible : T.resultEnum.typeGap),
         base: d.base || 0,
-        c: d.cDenominator == null ? '缺' : d.cDenominator,
+        c: d.cDenominator == null ? T.resultEnum.cMissing : d.cDenominator,
         cSource: d.denomSource,
         z: d.z ? d.z.toFixed(4) : '0.0000',
         zRawText: d.zRaw ? d.zRaw.toFixed(4) : '0.0000', // BUG-18：封顶前原值（供审计）
         capped: !!d.zCapped,                              // BUG-18：月指数封顶标记
-        capText: d.zCapped ? '3.0' : '—',                 // ASCII 外置：封顶文案（避免 {{}} 内中文/全角）
+        capText: d.zCapped ? T.resultEnum.capValue : T.common.dash, // ASCII 外置：封顶文案（避免 {{}} 内中文/全角）
         p8: d.principal8
       });
       groupMap[y].principalSum += d.principal8;
@@ -352,6 +382,7 @@ Page({
       var g = groupMap[k];
       g.principalSum = Math.round(g.principalSum * 100) / 100;
       g.account = accountByYear[k] || null;
+      g.headText = format(T.resultTpl.groupHead, { year: k, n: g.items.length, sum: g.principalSum });
       return g;
     });
 
@@ -398,13 +429,13 @@ Page({
     reportShare.exportAndShare('basic', this.data.r, {}).then(function (st) {
       self.setData({ reportBusy: false });
       var title;
-      if (st.shared) title = '已分享，报告也已存沙箱';
-      else if (st.shareCancelled) title = '已取消分享，报告已存沙箱';
-      else title = '报告已存沙箱';
+      if (st.shared) title = T.toast.reportShared;
+      else if (st.shareCancelled) title = T.toast.shareCancelled;
+      else title = T.toast.reportSavedSandbox;
       wx.showToast({ title: title, icon: 'none', duration: 2200 });
     }).catch(function () {
       self.setData({ reportBusy: false });
-      wx.showToast({ title: '报告生成失败，请重试', icon: 'none' });
+      wx.showToast({ title: T.toast.reportFail, icon: 'none' });
     });
   },
 
@@ -416,12 +447,12 @@ Page({
     reportShare.exportAndShare('basic', this.data.r, { share: false, askSaveToDisk: true })
       .then(function (st) {
         self.setData({ reportBusy: false });
-        if (st.savedToDisk) wx.showToast({ title: '已保存到电脑', icon: 'none' });
-        else if (!st.diskAvailable) wx.showToast({ title: '当前环境不支持存电脑，已存沙箱', icon: 'none' });
-        else wx.showToast({ title: '已取消，报告仍存沙箱', icon: 'none' });
+        if (st.savedToDisk) wx.showToast({ title: T.toast.savedToDisk, icon: 'none' });
+        else if (!st.diskAvailable) wx.showToast({ title: T.toast.noDisk, icon: 'none' });
+        else wx.showToast({ title: T.toast.saveCancelled, icon: 'none' });
       }).catch(function () {
         self.setData({ reportBusy: false });
-        wx.showToast({ title: '报告生成失败，请重试', icon: 'none' });
+        wx.showToast({ title: T.toast.reportFail, icon: 'none' });
       });
   },
 
@@ -429,6 +460,7 @@ Page({
   exportCsv: function () {
     var r = this.data.r;
     if (!r) return;
+    // 下列中文为 CSV 导出表头/取值（导出数据，非界面文案），按归集规则保留在业务代码
     var lines = ['年月,身份,月缴费基数,指数分母C年,分母来源,月缴费指数,个人账户8%入账'];
     r.monthlyDetails.forEach(function (d) {
       lines.push([d.ym,
@@ -457,11 +489,11 @@ Page({
     var csv = '﻿' + lines.join('\n');
     wx.setClipboardData({
       data: csv,
-      success: function () { wx.showToast({ title: 'CSV已复制，可粘贴到Excel/微信', icon: 'none', duration: 2500 }); }
+      success: function () { wx.showToast({ title: T.toast.csvCopied, icon: 'none', duration: 2500 }); }
     });
   },
 
   onShareAppMessage: function () {
-    return { title: '北京市企业职工养老金测算器', path: '/pages/index/index' };
+    return { title: T.common.shareTitle, path: '/pages/index/index' };
   }
 });
