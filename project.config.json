@@ -3,12 +3,13 @@
   "libVersion": "3.17.2",
   "packOptions": {
     "ignore": [
-      { "type": "folder", "value": "system_test"},
-      { "type": "folder", "value": "docs" },
-      { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": "system_test" },
+      { "type": "folder", "value": "developer_test" },
+      { "type": "folder", "value": "tools" },
       { "type": "folder", "value": "scripts" },
-      { "type": "folder", "value": "_backup" },
-      { "type": "folder", "value": "backup-round2" }
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "node_modules" },
+      { "type": "file", "value": "README.md" }
     ],
     "include": []
   },
