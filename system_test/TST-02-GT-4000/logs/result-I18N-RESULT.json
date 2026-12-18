@@ -1,0 +1,533 @@
+{
+  "ok": true,
+  "case": "I18N-RESULT",
+  "suite": "pension-gui-rerun-20260920",
+  "spec": "V1.2 section 2.2.1 (21/31 hao wen)",
+  "finishedAt": "2026-12-18T12:36:10.932Z",
+  "runContext": {
+    "sessionId": 2,
+    "automationPort": 40215,
+    "project": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension"
+  },
+  "totals": {
+    "pass": 65,
+    "fail": 0
+  },
+  "assertions": [
+    {
+      "id": "A-01",
+      "title": "A 跳转 pages/result/result",
+      "pass": true,
+      "actual": {
+        "landed": true,
+        "route": "pages/result/result",
+        "err": "",
+        "attempt": 1
+      },
+      "expected": {
+        "landed": true,
+        "err": ""
+      }
+    },
+    {
+      "id": "A-02",
+      "title": "A ready=true",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-03",
+      "title": "A pageLoading=false（ready 与 pageLoading 同帧 setData；waitReady 终态）",
+      "pass": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "id": "A-04",
+      "title": "data.t 存在且键数>30（实测=91）",
+      "pass": true,
+      "actual": 91,
+      "expected": ">30"
+    },
+    {
+      "id": "A-05",
+      "title": "t.maskCalc（任务书称养老金测算；f242734 实际=计算中…，以代码为准）",
+      "pass": true,
+      "actual": "计算中…",
+      "expected": "计算中…"
+    },
+    {
+      "id": "A-06",
+      "title": "t.maskSub=正在本地测算，请稍候",
+      "pass": true,
+      "actual": "正在本地测算，请稍候",
+      "expected": "正在本地测算，请稍候"
+    },
+    {
+      "id": "A-07",
+      "title": "t.lblZReal=Z实指数",
+      "pass": true,
+      "actual": "Z实指数",
+      "expected": "Z实指数"
+    },
+    {
+      "id": "A-08",
+      "title": "t.common.officialTag=官方",
+      "pass": true,
+      "actual": "官方",
+      "expected": "官方"
+    },
+    {
+      "id": "A-09",
+      "title": "t.totalFirstMonth 含基本养老金",
+      "pass": true,
+      "actual": "退休首月基本养老金（元/月）",
+      "expected": "含"
+    },
+    {
+      "id": "A-10",
+      "title": "t.totalAccount 含个人账户养老金",
+      "pass": true,
+      "actual": "个人账户养老金 J账户",
+      "expected": "含"
+    },
+    {
+      "id": "A-11",
+      "title": "t.monthCountM 含月数(计发月数 M=)",
+      "pass": true,
+      "actual": "计发月数 M=",
+      "expected": "含 月数"
+    },
+    {
+      "id": "A-12",
+      "title": "t.monthlyTitle 为逐月缴费/入账明细（任务书缴费明细实际归集键）",
+      "pass": true,
+      "actual": "逐月缴费/指数/入账明细（按年展开，含当年利息与年末余额）",
+      "expected": "含 缴费/明细"
+    },
+    {
+      "id": "A-13",
+      "title": "t.csvBtn 含 CSV（按钮文案外提；表头保留业务代码=预期）",
+      "pass": true,
+      "actual": "导出明细 CSV（复制到剪贴板，可粘贴 Excel/微信）",
+      "expected": "含 CSV"
+    },
+    {
+      "id": "A-14",
+      "title": "data.t 键名全 ASCII（WXML 仅绑 {{t.xxx}}）",
+      "pass": true,
+      "actual": "(all ascii)",
+      "expected": "无中文键"
+    },
+    {
+      "id": "A-15",
+      "title": "总额=7457.38（独立引擎期望，customCYear 口径）",
+      "pass": true,
+      "actual": 7457.38,
+      "expected": "7457.38 +/-0.01"
+    },
+    {
+      "id": "A-16",
+      "title": "J基础=4849.72",
+      "pass": true,
+      "actual": 4849.72,
+      "expected": "4849.72 +/-0.01"
+    },
+    {
+      "id": "A-17",
+      "title": "J账户=1041.29",
+      "pass": true,
+      "actual": 1041.29,
+      "expected": "1041.29 +/-0.01"
+    },
+    {
+      "id": "A-18",
+      "title": "J过渡=1566.37",
+      "pass": true,
+      "actual": 1566.37,
+      "expected": "1566.37 +/-0.01"
+    },
+    {
+      "id": "A-19",
+      "title": "Z实指数=1（1992-1995 customCYear 使窗口年指数=1）",
+      "pass": true,
+      "actual": 1,
+      "expected": "1 +/-0.0001"
+    },
+    {
+      "id": "A-20",
+      "title": "R储=144739.20（静态锚定）",
+      "pass": true,
+      "actual": 144739.2,
+      "expected": "144739.2 +/-0.01"
+    },
+    {
+      "id": "A-21",
+      "title": "R补=0 / applicable=false（普通职工）",
+      "pass": true,
+      "actual": {
+        "R补": 0,
+        "applicable": false
+      },
+      "expected": {
+        "R补": 0,
+        "applicable": false
+      }
+    },
+    {
+      "id": "A-22",
+      "title": "M=139（vm.it.m 同源）",
+      "pass": true,
+      "actual": 139,
+      "expected": "139 +/-0"
+    },
+    {
+      "id": "A-23",
+      "title": ".total 元素存在且有文本",
+      "pass": true,
+      "actual": "¥ 7457.38",
+      "expected": "存在"
+    },
+    {
+      "id": "A-24",
+      "title": ".total 渲染数值（¥+数字）",
+      "pass": true,
+      "actual": "¥ 7457.38",
+      "expected": "¥ 数字.两位小数"
+    },
+    {
+      "id": "A-25",
+      "title": "DOM .total 含 7457.38",
+      "pass": true,
+      "actual": "¥ 7457.38",
+      "expected": "含 7457.38"
+    },
+    {
+      "id": "A-26",
+      "title": ".tag-official>=1（实测=43）",
+      "pass": true,
+      "actual": 43,
+      "expected": ">=1"
+    },
+    {
+      "id": "A-27",
+      "title": "渲染文本含 基本养老金",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-28",
+      "title": "渲染文本含 个人账户养老金",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-29",
+      "title": "渲染文本含 过渡性养老金",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-30",
+      "title": "渲染文本含 Z实指数",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-31",
+      "title": "资格卡渲染 计发月数 M=（任务书月数）",
+      "pass": true,
+      "actual": "中人（1998-07前参加工作） · 退休年龄 60 岁 · 计发月数 M=139实缴396月 + 视同87月 = 483月；最低要求 180月符合按月领取条件（具体以经办核定为准）",
+      "expected": "含 计发月数 M="
+    },
+    {
+      "id": "A-32",
+      "title": "渲染文本含 官方",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-33",
+      "title": "渲染文本含 逐月缴费/入账明细（任务书缴费明细）",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "A-34",
+      "title": "vm.pension 三分项有限数且和=总额",
+      "pass": true,
+      "actual": {
+        "b": 4849.72,
+        "a": 1041.29,
+        "t": 1566.37,
+        "sum": "7457.38"
+      },
+      "expected": "三分项有限且和=7457.38"
+    },
+    {
+      "id": "A-35",
+      "title": "逐月明细按年分组（组数=34）",
+      "pass": true,
+      "actual": 34,
+      "expected": ">0"
+    },
+    {
+      "id": "A-36",
+      "title": "默认折叠 expandedYear=null",
+      "pass": true,
+      "actual": null,
+      "expected": "null"
+    },
+    {
+      "id": "A-37",
+      "title": ".year-head 存在（首组年=1992）",
+      "pass": true,
+      "actual": {
+        "hasHead": true,
+        "firstYear": "1992"
+      },
+      "expected": "存在"
+    },
+    {
+      "id": "A-38",
+      "title": "tap 年组头 → expandedYear=1992（缴费明细展开）",
+      "pass": true,
+      "actual": "1992",
+      "expected": "1992"
+    },
+    {
+      "id": "A-39",
+      "title": "展开后逐月明细行 .mt-row>=2（实测=4，含表头）",
+      "pass": true,
+      "actual": 4,
+      "expected": ">=2"
+    },
+    {
+      "id": "A-40",
+      "title": "再 tap 收起 expandedYear=null",
+      "pass": true,
+      "actual": null,
+      "expected": "null"
+    },
+    {
+      "id": "A-41",
+      "title": "vmAnnual 行=34（Z实指数年度明细账）",
+      "pass": true,
+      "actual": 34,
+      "expected": 34
+    },
+    {
+      "id": "A-42",
+      "title": "monthlyDetails=396（1992-10~2025-09）",
+      "pass": true,
+      "actual": 396,
+      "expected": 396
+    },
+    {
+      "id": "A-43",
+      "title": "导出 CSV 入口可点：剪贴板数据含三段业务表头（月明细/年度账/年指数；BOM已兼容；表头保留业务代码=预期）",
+      "pass": true,
+      "actual": "年月,身份,月缴费基数,指数分母C年,分母来源,月缴费指数,个人账户8%入账\n1992-10,单位,500,500,custom,1.000000,40\n1992-11,单位,500,500,custom,1.000000,40\n1992-12,单位,500,500,custom",
+      "expected": "三段业务表头齐全"
+    },
+    {
+      "id": "A-44",
+      "title": "页面无白屏：ready + .total 文本 + 渲染文本充足（len=27659）",
+      "pass": true,
+      "actual": 27659,
+      "expected": "ready 且文本>300"
+    },
+    {
+      "id": "A-45",
+      "title": "result-A.png 非空有效 PNG",
+      "pass": true,
+      "actual": {
+        "bytes": 22534,
+        "w": 279,
+        "h": 603
+      },
+      "expected": "bytes>10KB 有效PNG"
+    },
+    {
+      "id": "B-01",
+      "title": "B31 跳转结果页",
+      "pass": true,
+      "actual": {
+        "landed": true,
+        "route": "pages/result/result",
+        "err": "",
+        "attempt": 2
+      },
+      "expected": {
+        "landed": true,
+        "err": ""
+      }
+    },
+    {
+      "id": "B-02",
+      "title": "B31 ready=true / pageLoading=false",
+      "pass": true,
+      "actual": {
+        "ready": true,
+        "pageLoading": false
+      },
+      "expected": {
+        "ready": true,
+        "pageLoading": false
+      }
+    },
+    {
+      "id": "B-03",
+      "title": "B31 data.t 同样注入（键数=91）",
+      "pass": true,
+      "actual": 91,
+      "expected": ">30"
+    },
+    {
+      "id": "B-04",
+      "title": "B31 t.lblZReal=Z实指数",
+      "pass": true,
+      "actual": "Z实指数",
+      "expected": "Z实指数"
+    },
+    {
+      "id": "B-05",
+      "title": "B31 t.lblRBu 含 R补/Z补贴",
+      "pass": true,
+      "actual": "R补（Z补贴·虚拟计发额）",
+      "expected": "含 R补/Z补贴"
+    },
+    {
+      "id": "B-06",
+      "title": "B31 31号文补贴 applicable=true",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "B-07",
+      "title": "B31 R补=8990.16（独立引擎期望；3档82.425/1714.775/7192.955）",
+      "pass": true,
+      "actual": 8990.16,
+      "expected": "8990.16 +/-0.01"
+    },
+    {
+      "id": "B-08",
+      "title": "B31 未建账模拟 123 个月（1992-10~2002-12）",
+      "pass": true,
+      "actual": 123,
+      "expected": 123
+    },
+    {
+      "id": "B-09",
+      "title": "B31 2%档=82.425",
+      "pass": true,
+      "actual": 82.425,
+      "expected": "82.425 +/-0.000001"
+    },
+    {
+      "id": "B-10",
+      "title": "B31 5%档=1714.775",
+      "pass": true,
+      "actual": 1714.775,
+      "expected": "1714.775 +/-0.000001"
+    },
+    {
+      "id": "B-11",
+      "title": "B31 11%档=7192.955",
+      "pass": true,
+      "actual": 7192.955,
+      "expected": "7192.955 +/-0.000001"
+    },
+    {
+      "id": "B-12",
+      "title": "B31 共3档无8%档",
+      "pass": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "id": "B-13",
+      "title": "B31 总额=4029.00（独立引擎期望）",
+      "pass": true,
+      "actual": 4029,
+      "expected": "4029 +/-0.01"
+    },
+    {
+      "id": "B-14",
+      "title": "B31 J账户=52.88（=(R储0+R补8990.16)/M170）",
+      "pass": true,
+      "actual": 52.88,
+      "expected": "52.88 +/-0.01"
+    },
+    {
+      "id": "B-15",
+      "title": "B31 J基础=3140.56",
+      "pass": true,
+      "actual": 3140.56,
+      "expected": "3140.56 +/-0.01"
+    },
+    {
+      "id": "B-16",
+      "title": "B31 J过渡=835.56",
+      "pass": true,
+      "actual": 835.56,
+      "expected": "835.56 +/-0.01"
+    },
+    {
+      "id": "B-17",
+      "title": "B31 Z实指数=1（2003后全段=分母）",
+      "pass": true,
+      "actual": 1,
+      "expected": "1 +/-0.0001"
+    },
+    {
+      "id": "B-18",
+      "title": "B31 M=170（女工人55岁）",
+      "pass": true,
+      "actual": 170,
+      "expected": "170 +/-0"
+    },
+    {
+      "id": "B-19",
+      "title": "B31 R储=0（Z补贴不入余额）",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "B-20",
+      "title": "B31 formulaLines=5 末条 R补/P13",
+      "pass": true,
+      "actual": "J基础/P02,J账户/P04,G同/P02,G实/P02,R补/P13",
+      "expected": "…R补/P13"
+    }
+  ],
+  "commit": "f242734",
+  "fatal": "timeout waiting for automator response",
+  "stack": "Error: timeout waiting for automator response\n    at Connection.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Connection.js:1:985)\n    at Transport.emit (node:events:509:28)\n    at WebSocket.<anonymous> (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Transport.js:1:220)\n    at WebSocket.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\event-target.js:120:16)\n    at WebSocket.emit (node:events:509:28)\n    at Receiver.receiverOnMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\websocket.js:807:20)\n    at Receiver.emit (node:events:509:28)\n    at Receiver.dataMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:448:14)\n    at Receiver.getData (C",
+  "screenshots": {
+    "A": {
+      "name": "result-A",
+      "path": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-GT-4000\\logs\\result-A.png",
+      "bytes": 22534,
+      "png": {
+        "width": 279,
+        "height": 603,
+        "distinctColors": 100000,
+        "nonWhitePct": 100,
+        "fileBytes": 22534,
+        "method": "png-header+bytes (no AMSI)"
+      },
+      "ok": true,
+      "attempts": 3
+    }
+  }
+}

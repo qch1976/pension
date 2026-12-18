@@ -1,0 +1,300 @@
+{
+  "ok": true,
+  "case": "I18N-RESULT-B31",
+  "suite": "pension-gui-rerun-20260920",
+  "spec": "V1.2 section 2.2.1 (21/31 hao wen)",
+  "finishedAt": "2026-12-18T14:27:06.525Z",
+  "runContext": {
+    "sessionId": 2,
+    "automationPort": 40215,
+    "project": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension"
+  },
+  "totals": {
+    "pass": 29,
+    "fail": 0
+  },
+  "assertions": [
+    {
+      "id": "B-01",
+      "title": "B31 跳转结果页",
+      "pass": true,
+      "actual": {
+        "landed": true,
+        "route": "pages/result/result",
+        "err": "",
+        "attempt": 1
+      },
+      "expected": {
+        "landed": true,
+        "err": ""
+      }
+    },
+    {
+      "id": "B-02",
+      "title": "B31 ready=true / pageLoading=false",
+      "pass": true,
+      "actual": {
+        "ready": true,
+        "pageLoading": false
+      },
+      "expected": {
+        "ready": true,
+        "pageLoading": false
+      }
+    },
+    {
+      "id": "B-03",
+      "title": "B31 data.t 同样注入（键数=91）",
+      "pass": true,
+      "actual": 91,
+      "expected": ">30"
+    },
+    {
+      "id": "B-04",
+      "title": "B31 t.lblZReal=Z实指数",
+      "pass": true,
+      "actual": "Z实指数",
+      "expected": "Z实指数"
+    },
+    {
+      "id": "B-05",
+      "title": "B31 t.lblRBu 含 R补/Z补贴",
+      "pass": true,
+      "actual": "R补（Z补贴·虚拟计发额）",
+      "expected": "含 R补/Z补贴"
+    },
+    {
+      "id": "B-06",
+      "title": "B31 31号文补贴 applicable=true",
+      "pass": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "B-07",
+      "title": "B31 R补=8990.16（独立引擎期望；3档82.425/1714.775/7192.955）",
+      "pass": true,
+      "actual": 8990.16,
+      "expected": "8990.16 +/-0.01"
+    },
+    {
+      "id": "B-08",
+      "title": "B31 未建账模拟 123 个月（1992-10~2002-12）",
+      "pass": true,
+      "actual": 123,
+      "expected": 123
+    },
+    {
+      "id": "B-09",
+      "title": "B31 2%档=82.425",
+      "pass": true,
+      "actual": 82.425,
+      "expected": "82.425 +/-0.000001"
+    },
+    {
+      "id": "B-10",
+      "title": "B31 5%档=1714.775",
+      "pass": true,
+      "actual": 1714.775,
+      "expected": "1714.775 +/-0.000001"
+    },
+    {
+      "id": "B-11",
+      "title": "B31 11%档=7192.955",
+      "pass": true,
+      "actual": 7192.955,
+      "expected": "7192.955 +/-0.000001"
+    },
+    {
+      "id": "B-12",
+      "title": "B31 共3档无8%档",
+      "pass": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "id": "B-13",
+      "title": "B31 总额=4029.00（独立引擎期望）",
+      "pass": true,
+      "actual": 4029,
+      "expected": "4029 +/-0.01"
+    },
+    {
+      "id": "B-14",
+      "title": "B31 J账户=52.88（=(R储0+R补8990.16)/M170）",
+      "pass": true,
+      "actual": 52.88,
+      "expected": "52.88 +/-0.01"
+    },
+    {
+      "id": "B-15",
+      "title": "B31 J基础=3140.56",
+      "pass": true,
+      "actual": 3140.56,
+      "expected": "3140.56 +/-0.01"
+    },
+    {
+      "id": "B-16",
+      "title": "B31 J过渡=835.56",
+      "pass": true,
+      "actual": 835.56,
+      "expected": "835.56 +/-0.01"
+    },
+    {
+      "id": "B-17",
+      "title": "B31 Z实指数=1（2003后全段=分母）",
+      "pass": true,
+      "actual": 1,
+      "expected": "1 +/-0.0001"
+    },
+    {
+      "id": "B-18",
+      "title": "B31 M=170（女工人55岁）",
+      "pass": true,
+      "actual": 170,
+      "expected": "170 +/-0"
+    },
+    {
+      "id": "B-19",
+      "title": "B31 R储=0（Z补贴不入余额）",
+      "pass": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "B-20",
+      "title": "B31 formulaLines=5 末条 R补/P13",
+      "pass": true,
+      "actual": "J基础/P02,J账户/P04,G同/P02,G实/P02,R补/P13",
+      "expected": "…R补/P13"
+    },
+    {
+      "id": "B-21",
+      "title": "DOM 渲染 R补（Z补贴·虚拟计发额）标签",
+      "pass": true,
+      "actual": "R补（Z补贴·虚拟计发额）",
+      "expected": "含 R补 标签与 Z补贴 文案"
+    },
+    {
+      "id": "B-22",
+      "title": "DOM .value 渲染 R补 金额 8990.16",
+      "pass": true,
+      "actual": "¥8990.16 31号文 P13",
+      "expected": "含 8990.16"
+    },
+    {
+      "id": "B-23",
+      "title": "DOM .total 渲染 4029（totalDisplay 为原始数值，整数总额直出无.00，f242734 未改格式）",
+      "pass": true,
+      "actual": "¥ 4029",
+      "expected": "含 4029"
+    },
+    {
+      "id": "B-24",
+      "title": "P13 角标元素存在（31号文引用标签；R补行 data-id=P13）",
+      "pass": true,
+      "actual": "P13-tag-present",
+      "expected": true
+    },
+    {
+      "id": "B-25",
+      "title": "B31 .tag-official>=1（实测=42）",
+      "pass": true,
+      "actual": 42,
+      "expected": ">=1"
+    },
+    {
+      "id": "B-26",
+      "title": "B31 缴费明细可展开（expandedYear=2003，.mt-row=13）",
+      "pass": true,
+      "actual": {
+        "expandedYear": "2003",
+        "mtRows": 13
+      },
+      "expected": "展开且明细行>=2"
+    },
+    {
+      "id": "B-27",
+      "title": "B31 vmAnnual=32 / monthlyDetails=240",
+      "pass": true,
+      "actual": {
+        "vmAnnual": 32,
+        "monthly": 240
+      },
+      "expected": {
+        "vmAnnual": 32,
+        "monthly": 240
+      }
+    },
+    {
+      "id": "B-28",
+      "title": "B31 无白屏：ready + 渲染文本充足（len=18692）",
+      "pass": true,
+      "actual": 18692,
+      "expected": "ready 且文本>300"
+    },
+    {
+      "id": "B-29",
+      "title": "result-B31.png 非空有效 PNG",
+      "pass": true,
+      "actual": {
+        "bytes": 22579,
+        "w": 279,
+        "h": 603
+      },
+      "expected": "有效PNG"
+    }
+  ],
+  "commit": "f242734",
+  "expected": {
+    "A": {
+      "total": 7457.38,
+      "basic": 4849.72,
+      "account": 1041.29,
+      "transitional": 1566.37,
+      "zReal": 1,
+      "rStore": 144739.2,
+      "rBu": 0,
+      "cPing": 12049,
+      "M": 139,
+      "applicable": false,
+      "monthlyDetails": 396,
+      "annualIndex": 34,
+      "formulaLines": 4
+    },
+    "B31": {
+      "total": 4029,
+      "basic": 3140.56,
+      "account": 52.88,
+      "transitional": 835.56,
+      "zReal": 1,
+      "rStore": 0,
+      "rBu": 8990.16,
+      "cPing": 11525,
+      "M": 170,
+      "applicable": true,
+      "monthCount": 123,
+      "monthlyDetails": 240,
+      "annualIndex": 32,
+      "formulaLines": 5
+    }
+  },
+  "screenshots": {
+    "B": {
+      "name": "result-B31",
+      "path": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension\\system_test\\TST-02-GT-4000\\logs\\result-B31.png",
+      "bytes": 22579,
+      "png": {
+        "width": 279,
+        "height": 603,
+        "distinctColors": 100000,
+        "nonWhitePct": 100,
+        "fileBytes": 22579,
+        "method": "png-header+bytes (no AMSI)"
+      },
+      "ok": true,
+      "attempts": 3
+    }
+  },
+  "which": "B31"
+}

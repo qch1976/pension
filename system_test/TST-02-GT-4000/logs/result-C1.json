@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "case": "C1",
+  "suite": "pension-gui-rerun-20260920",
+  "spec": "V1.2 section 2.2.1 (21/31 hao wen)",
+  "finishedAt": "2026-12-18T10:15:44.967Z",
+  "runContext": {
+    "sessionId": 2,
+    "automationPort": 40215,
+    "project": "C:\\Users\\Administrator\\Desktop\\Wechat projects\\pension"
+  },
+  "totals": {
+    "pass": 0,
+    "fail": 0
+  },
+  "assertions": [],
+  "fatal": "No context found for objectId 2",
+  "stack": "Error: No context found for objectId 2\n    at Connection.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Connection.js:1:985)\n    at Transport.emit (node:events:509:28)\n    at WebSocket.<anonymous> (C:\\Users\\Administrator\\wechat-automation\\node_modules\\miniprogram-automator\\out\\Transport.js:1:220)\n    at WebSocket.onMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\event-target.js:120:16)\n    at WebSocket.emit (node:events:509:28)\n    at Receiver.receiverOnMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\websocket.js:807:20)\n    at Receiver.emit (node:events:509:28)\n    at Receiver.dataMessage (C:\\Users\\Administrator\\wechat-automation\\node_modules\\ws\\lib\\receiver.js:448:14)\n    at Receiver.getData (C:\\Users",
+  "screenshot": null
+}
