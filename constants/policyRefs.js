@@ -1,6 +1,6 @@
 // constants/policyRefs.js
 // 政策引用集中配置（spec 6 FR-12：每个计算步骤旁可查看文件全称/文号/条款/URL）
-// 编号对应 spec 第 3 章政策依据清单 P-01 ~ P-12。
+// 编号对应 spec 第 3 章政策依据清单 P-01 ~ P-13。
 
 var POLICY_REFS = {
   P01: {
@@ -102,14 +102,6 @@ var POLICY_REFS = {
     status: '官方',
     url: 'https://rsj.beijing.gov.cn （站内搜“养老金计发基数”）'
   },
-  P13: {
-    name: 'R补=个人账户补贴额 Z补贴（仅机关事业转企业/调入/军转人员）',
-    docNo: '京劳社养发〔2007〕31号',
-    clause: '第一条（人员范围）；第二条(三)+附件1（个人账户补贴额 Z补贴 分档公式；J账户=(个人账户储存额+Z补贴)÷计发月数；Z补贴不计入个人账户实际储存额）；第五条(五)（已享一次性补贴年限不重复计算）',
-    effective: '2007-01-01',
-    status: 'official',
-    url: 'https://www.beijing.gov.cn/zhengce/zhengcefagui/202509/t20250929_4213600.html'
-  },
   P12: {
     id: 'P-12',
     name: '北京市灵活就业人员参加企业职工基本养老保险政策',
@@ -118,6 +110,15 @@ var POLICY_REFS = {
     effective: '持续有效',
     status: '官方',
     url: 'https://rsj.beijing.gov.cn'
+  },
+  P13: {
+    id: 'P-13',
+    name: 'R补=个人账户补贴额 Z补贴（仅机关事业转企业/调入/军转人员）',
+    docNo: '京劳社养发〔2007〕31号',
+    clause: '第一条（人员范围）；第二条(三)+附件1（个人账户补贴额 Z补贴 分档公式；J账户=(个人账户储存额+Z补贴)÷计发月数；Z补贴不计入个人账户实际储存额）；第五条(五)（已享一次性补贴年限不重复计算）',
+    effective: '2007-01-01',
+    status: 'official',
+    url: 'https://www.beijing.gov.cn/zhengce/zhengcefagui/202509/t20250929_4213600.html'
   }
 };
 
