@@ -4,6 +4,7 @@
   "packOptions": {
     "ignore": [
       { "type": "folder", "value": "system_test" },
+      { "type": "folder", "value": "autotest" },
       { "type": "folder", "value": "developer_test" },
       { "type": "folder", "value": "tools" },
       { "type": "folder", "value": "scripts" },

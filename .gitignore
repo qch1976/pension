@@ -34,3 +34,6 @@ Desktop.ini
 # ---- PensionGuiRun runtime state (per-delivery, never commit) ----
 system_test/utils/job.txt
 system_test/utils/job-result.json
+
+# ---- scratch / one-off working dir (never commit) ----
+temp/
